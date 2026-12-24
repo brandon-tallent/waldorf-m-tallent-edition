@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Make the Waldorf M Tallent Edition, an unofficial firmware extension for the Waldorf M, from your own copy of Waldorf's firmware 1.11, entirely in your browser.">
+<meta name="theme-color" content="#fafaf8">
+<title>Waldorf M Tallent Edition</title>
+<style>
+:root { color-scheme:light; font:18px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:#202523; background:#fafaf8; }
+* { box-sizing:border-box; }
+body { margin:0; }
+main { max-width:40rem; margin:0 auto; padding:clamp(2rem,8vw,5rem) 1.25rem 3rem; }
+h1 { font-size:clamp(2rem,6vw,2.75rem); line-height:1.12; letter-spacing:-.035em; font-weight:650; margin:0 0 1.5rem; }
+h2 { font-size:1.25rem; line-height:1.3; font-weight:650; margin:0 0 .9rem; }
+p { margin:0 0 1.25rem; }
+a { color:#1d5a7a; text-underline-offset:.2em; }
+label { display:block; font-weight:600; margin-bottom:.6rem; }
+section { border-top:1px solid #d4d9d4; padding:1.5rem 0; }
+input[type=file], select { display:block; width:100%; font:inherit; font-size:1rem; }
+select { padding:.55rem .6rem; border:1px solid #aab2ac; border-radius:.25rem; background:#fff; color:inherit; }
+input::file-selector-button, button { background:#1d5a7a; color:white; border:0; border-radius:.25rem; padding:.7rem 1rem; font:inherit; font-size:1rem; cursor:pointer; }
+input::file-selector-button { margin-right:.75rem; }
+:is(input,select,button):disabled { opacity:.6; cursor:default; }
+.field { margin-bottom:1rem; }
+h3 { font-size:1.05rem; line-height:1.3; font-weight:650; margin:1.75rem 0 .6rem; }
+progress { display:block; width:100%; height:.75rem; margin-top:1rem; accent-color:#1d5a7a; }
+:is(a,input,select,button):focus-visible { outline:3px solid #1d5a7a; outline-offset:4px; }
+small { display:block; color:#535d57; font-size:.875rem; margin-top:.8rem; }
+ol { margin:0 0 1.25rem; padding-left:1.4rem; }
+li { margin-bottom:.4rem; }
+[role=status] { margin:.9rem 0 0; }
+[role=status]:empty { display:none; }
+[role=status][data-error="true"] { color:#a12924; }
+#download { display:inline-block; margin-top:.75rem; }
+[hidden] { display:none !important; }
+footer { border-top:1px solid #d4d9d4; padding-top:1.5rem; color:#535d57; font-size:.875rem; }
+.filename { overflow-wrap:anywhere; }
+.version { color:#535d57; margin:-1rem 0 1.5rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Waldorf M<br>Tallent Edition</h1>
+<p class="version">Version 1.11-Tallent-1.0.0 · <a href="https://github.com/brandon-tallent/waldorf-m-tallent-edition/blob/main/CHANGELOG.md">What’s new</a></p>
+
+<section aria-labelledby="file">
+<h2 id="file">1. Choose Waldorf’s firmware</h2>
+<p>Download firmware 1.11 (<span class="filename">M_FW_1_11.zip</span>) from <a href="https://waldorfmusic.com/downloads/">Waldorf’s download page</a>, then select it here. The new firmware file downloads automatically.</p>
+<label for="firmware">Firmware 1.11, the zip file</label>
+<input type="file" id="firmware" accept=".zip,.dfu" aria-describedby="privacy status">
+<small id="privacy">Your file stays in your browser. Nothing is uploaded. This tool also works offline.</small>
+<p id="status" role="status" aria-live="polite"></p>
+<a id="download" download="M_Host_Firmware.dfu" hidden>Download M_Host_Firmware.dfu</a>
+<noscript><p>Enable JavaScript to prepare the firmware in your browser.</p></noscript>
+</section>
+
+<section id="next" aria-labelledby="install" hidden>
+<h2 id="install">2. Install it</h2>
+<h3>From the SD card</h3>
+<p>The first installation is always from the SD card.</p>
+<ol>
+<li>Copy <span class="filename">M_Host_Firmware.dfu</span> to the top level of the M’s SD card. Keep the file name.</li>
+<li>Switch the M off and put the card in.</li>
+<li>Hold both <b>Bank/Part</b> buttons and switch the M on.</li>
+<li>The display shows <b>Firmware v1.11 found on card</b>. Press <b>OK</b> to start the update. Leave the M on until it is done, then press <b>OK</b> again to restart it.</li>
+<li>Delete the file from the card.</li>
+</ol>
+<h3>Over USB</h3>
+<p>For an M that already runs the Tallent Edition. It takes about a minute. Your sounds, Multis and settings stay. Store the sound you are editing first, because the M restarts.</p>
+<div id="usb">
+<button type="button" id="connect">Connect to MIDI</button>
+<div id="ports" hidden>
+<div class="field"><label for="midi-output">MIDI output, to the M</label><select id="midi-output"></select></div>
+<div class="field"><label for="midi-input">MIDI input, from the M</label><select id="midi-input"></select></div>
+<button type="button" id="send" disabled>Install over USB</button>
+</div>
+<progress id="progress" max="1" value="0" aria-label="Installation progress" hidden></progress>
+<p id="midi-status" role="status" aria-live="polite"></p>
+</div>
+<p id="usb-unsupported" hidden>This browser can’t send MIDI. Open this page in Chrome, Edge or Firefox.</p>
+</section>
+
+<footer>
+<p>An unofficial firmware. Not affiliated with or endorsed by Waldorf Music.</p>
+<p><a href="https://brandon-tallent.github.io/waldorf-m-tallent-edition/manual.html">New Features Guide</a> · <a href="https://github.com/brandon-tallent/waldorf-m-tallent-edition">Source &amp; instructions</a></p>
+<p><a href="" download="waldorf-m-tallent-edition-patcher.html">Save this tool for offline use</a></p>
+</footer>
+</main>
+<script id="firmware-data" type="application/json">{"format":"wmpatch 1","name":"Waldorf M Tallent Edition","version":"1.0.0","firmware":{"version":"1.11","image_bytes":228744,"image_sha256":"ae30a83071a593211d5ab63467063036926d77137e1b5b03c8ab3638874c3533"},"image_base":134250496,"image_bytes":228744,"copies":[{"to":134377534,"from":134266852,"bytes":4},{"to":134377506,"from":134268104,"bytes":4},{"to":134396918,"from":134274696,"bytes":4},{"to":134377478,"from":134278104,"bytes":4},{"to":134251786,"from":134290398,"bytes":4},{"to":134377450,"from":134299820,"bytes":4},{"to":134377422,"from":134300168,"bytes":6},{"to":134377394,"from":134301024,"bytes":4},{"to":134377366,"from":134301668,"bytes":4},{"to":134377338,"from":134308632,"bytes":4},{"to":134369344,"from":134312140,"bytes":4},{"to":134376686,"from":134316694,"bytes":4},{"to":134375994,"from":134317608,"bytes":4},{"to":134377310,"from":134330384,"bytes":4},{"to":134378088,"from":134333646,"bytes":4},{"to":134376056,"from":134333720,"bytes":4},{"to":134377282,"from":134336446,"bytes":4},{"to":134337428,"from":134359560,"bytes":4},{"to":134368362,"from":134364388,"bytes":4},{"to":134373652,"from":134374174,"bytes":4},{"to":134337382,"from":134374284,"bytes":4},{"to":134337354,"from":134374698,"bytes":4},{"to":134368330,"from":134393852,"bytes":4},{"to":134336680,"from":134394214,"bytes":4},{"to":134367614,"from":134396656,"bytes":4},{"to":134330376,"from":134396714,"bytes":4},{"to":134311816,"from":134400736,"bytes":4},{"to":134336656,"from":134403576,"bytes":4},{"to":134253292,"from":134426342,"bytes":4}],"writes":[{"address":134251764,"data":"LekPUCBGA5kS8OT+ACi96A9QSfBOggAAAAAJ8Gi7AL8="},{"address":134251900,"data":"ySlwtQRGDUYWRgXRsPmsMZNCAdAI8Cr4MkYE60UGKUYgRgnwWfkAI7b5GiApRiBGB/Du/QlLG3gCKwbRASO2+RogKUYgRgfw4/3KLQK/BEu0+K4hg/hDIXC9AL/YrwAgkBoAIAEhB/C/uQ=="},{"address":134253068,"data":"LekBUIGwCPB//AGwvegBkA=="},{"address":134253280,"data":"LekPUA7wgvq96A9QAAAAACrw+7k="},{"address":134255974,"data":"HfA7/w=="},{"address":134266852,"data":"G/AiuA=="},{"address":134268104,"data":"GvCivQ=="},{"address":134268254,"data":"GfCx/Q=="},{"address":134268382,"data":"AN4="},{"address":134268384,"data":"OLUa8Pj9GEsYSBt4GE3bAAAkgPhAMYD4REEQIiFGAPWQcCnwOv8rXSJGACEXIAE0BPDQ/QUs9tEOTSJGq3oAIRcgBPDH/QxLACQBIoP4PiKD+KJEg/gGR4P4akkgRhnw7fyF+CxAOL3YrwAgkBoAIId0AgiwqgAg+J8AIA=="},{"address":134268552,"data":"8LWFsAAjrfgGMBpLGk6T+CxQGkuW+EBhXHjZeAJGQ/bwZ5h4G3it+ARwMCeN+A4wjfgGcAXwAQUE8A8EAPB/AAHwfwFhJ/cjjfgPMI34DBCN+A1gjfgIcI34CVCN+ApAjfgLAAGrA8sQYBhoUWCQYAWw8L2wqgAgkBoAIOCqACA="},{"address":134268874,"data":"GvBR/Q=="},{"address":134268972,"data":"BPCsvQ=="},{"address":134269854,"data":"H/Bt+w=="},{"address":134269900,"data":"GfAe/A=="},{"address":134269904,"data":"Len3TzhLk/hE4c3pABK+8QAPZNCQ+D1CkPhQcgTyRRQcRJP4QJGT+EEhL07MRk/w/zj/IbzxAA8W0FUcTUUovwAlvvEADwfQBusCCpr4ILGQ+D2i00Uu0Rb4AqC68QAPHdGG+EFREUb/KRTQASIhcFpUWhgAmIL4EAEBmIL4MAEaSIJsATKCZIgcA+vABEP4MCAAI2NgCEYDsL3o8I93uZT4AKC66wIKGL9P8AEK0EWEv9BGEUYM8f88Kka65wbrAgoBL5r4EKEE0QLxAgpW+Dqg7OcDLwi/yvF/Cufnk/hDcQP1oXSc55AaACA4dwIgLenwQQ1GBkYXRvv3V/wRSwPrRQOT+QEwACsY2g5Lk/gsMAErE9Hf+DSAACQE6wgAhkIH0JD4UzIBKwPROkYpRvv3PPwE9Rl0tPUZb+7RvejwgQC/cFICCLCqACD4nwAgACKA+DIgFfDjvA=="},{"address":134274696,"data":"HfCuvg=="},{"address":134278104,"data":"GPAMug=="},{"address":134279244,"data":"AvA6+Q=="},{"address":134279790,"data":"AvAV+A=="},{"address":134281572,"data":"MLWt9QN9BEYNRkDyAiIAIQGoJvCA/SdLjfgLUBpozfgGIBt5jfgKMCFGGSIDqCbw4P20+ewxtPnuIVsLEgsC8AQCA/ACAxNDlPj0IQLwAQITQ434KTAYNAGpb/DoAgIqNPkCPzS/ACBP9ABQA0QBMgPwfwAEKsPzxhOB+CYAgfgnMAHxAgHq0U/yf3Ot+AQyCUtP9AByDfEGARhorfgEIAPwNv8FSwGpWGgT8N/4DfUDfTC9jHQCCHyaACAEOQAgACPA+NY0cEc="},{"address":134283294,"data":"FfCpvw=="},{"address":134283322,"data":"FfCbvw=="},{"address":134283328,"data":"APBiug=="},{"address":134283332,"data":"cLUMRgZGFUb495b6pPG4Aw8rHNgOS5P4PiJSuZP4oiR6uZP4Bid6uZP4aikasQPyLHOeQgvRKUYgRr3ocEAM8Ge+A/UZc/TnA/WZY/HncL34nwAg"},{"address":134283484,"data":"F+A="},{"address":134283488,"data":"cLUJTAElJXAGRgPwlf8FRii5BJoG8UABMEYM8P/7ACMjcChGcL0Av+h2AiA="},{"address":134283540,"data":"APD4+Qfg"},{"address":134283656,"data":"APAAuA=="},{"address":134283660,"data":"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"},{"address":134289802,"data":"FfAd+Q=="},{"address":134290398,"data":"9veJvA=="},{"address":134290402,"data":"AN4="},{"address":134290404,"data":"OLVEaLD5DlAHPAPwMfwDLA3YBy0L2BTwAQ9P6lQC6bIUvxEgDiC96DhAGfDXvzi9"},{"address":134290888,"data":"+vd6vw=="},{"address":134290892,"data":"LenwT631O30ERpQiACELqCTwTft/ShYhI0YFqCTwUPsBIgWpMKgh8HX9AChA8MyABkaARgCQBUaDRgdGgkaBRgRGBKsBIg3xDwEwqCHwXPsQuQSbASsE0AAjBJMKI434DzCd+A8wICuj8TACBPH/NALQCStA8LWABCwA8sOA3+gE8Bp2KjJ6AAAhCSoV2AohAfsJKQEkCitr0A0rCL8AJASbASvN0ACbgCtm0AAgDfU7fb3o8I8BIefnAClX0SwrAPCegAUk5ucJKvvYCiEB+woqAyTf5wkq+NkuKwHQLCsY0QQk3OcJKhTYBi070AEtA9EALwi/T/ABCAE17bIKIQMtAfsHJwH7C/tP8AQECL8BJsDnufF/D9TYuvEADwDRH7M4RgGTCvBv/ARGWEYK8Gv8AUYgRgnww/oERlBGCvBj/AFGIEYK8K/7M0tD+CkAC6sD6wkCBSQVdQCaATLTsgCTAZuX5wQklee6RqrnAiSR5wAklOcFJJLnuPEAD5XRAC6T0CVMJk9U+AQPFPDe+wrwOvwLq0NEBkYdfXWxAi0M3DFGIGgK8H37OUYJ8Ij6MUYK8Hn7ATUgYO/nCPEBCLjxgA/g0XHnT/D/MG/nACUJKk/wAQsvRqpGqUZ/9levcOcELPPYAaFR+CTwVR4BCJUeAQijHgEIsx4BCJEeAQgCJE3nACVP8AELL0aqRqlGLEZA5zyiAwjksAAg4LAAIAAAIEE="},{"address":134291444,"data":"AfCUvg=="},{"address":134298908,"data":"/PfguQ=="},{"address":134298912,"data":"LenwR7ZKkvgscAHw8AMB8A8GwfMHJAkMBUZf+oH4kkY/u5L4HpC58QEPO9G2+obwsCtP6lAQd9AF2IArKtCQK0fQvejwh9ArAPDtgOArAPD9gMAr9dEALvPRmvgdMAAr79EfsZX4WTIAK+rRCSIhRnzgkPg/InAckELi0bArAPAEgQDy+oCQKw7QoCs+0IAr19EAJjNGQkYhRihGvejwRwnw4LsSeObnT/AACY+xlfhHMqNCxdiV+Egyo0LB05X4STJDRb3YlfhKMkNFudMAIwngYx5rK7TYuPEAD7HQufEAD/TQM0ZCRiFGKEYg8FD5ufEAD6XQMUYAIBLw0/8xRgEgEvDP/zFGAiAW4B+xlfhbMgArldGV+D0SQ0YiRhggvejwR/33trlKLArRBvEQAmxLI/gSgDFGSEa96PBHEvCxvwAuf/R9rwEsGtAgLEDwsICa+B0wACt/9HOvJ7GV+FgyACt/9G2vCiJBRjBGvejwR/33zbgnsZX4VTIAK3/0YK8AI0JGlfg9EgkgyOdWSjL5ExAAKcDykIAhPC4smr9SSxpdACKo6wICKEa96PBHEfBku0AsHdB7LEDwhIAoRr3o8Ef894C7J7GV+FcyACt/9DevqPFAAlshKEb49+D+ceAnsZX4VjIAK3/0Kq9CRlIh8ue48T8PlL8AIQEhKEYT8Or5X+ACMwwrXtEAIgrrAgNbfJxCAtFDRgYyXOABMggq9NEN5wbxIAIuSyP4EkBp5yexlfhaMgArf/QCrwAjIkaV+D0SFSBq5wEgyQEB9P9CIkMwuSNLgvQAUiP4FiAxRmrnJ7GV+FQyACt/9OmuEwqV+D0SCCBS59Ar2dDgK+PQwCt/9N2u5+YBLD/0c68gLD/0Xq+a+A0wACs/9NGuQ0YiRjFGKEYQ8Ir9ACh/9MiuYx9XK3/2aq8KLITQP/Z5rwcsjdAKSgAjmFyEQgLrAwGY0Up4Q0aV+D0SDSAf57CqACB2dgIgUIgDCEiGAwhXdAII"},{"address":134299820,"data":"EvCUvw=="},{"address":134300168,"data":"EvDYvgC/"},{"address":134301024,"data":"EvAevQ=="},{"address":134301668,"data":"EvDOuw=="},{"address":134301878,"data":"RvIAQQ=="},{"address":134301914,"data":"pvhUMA=="},{"address":134301918,"data":"pvhWMA=="},{"address":134301922,"data":"pvhYMA=="},{"address":134301926,"data":"pvhaMA=="},{"address":134308632,"data":"EPAmvg=="},{"address":134310456,"data":"EPDM/A=="},{"address":134310860,"data":"FBIBCA=="},{"address":134310936,"data":"BfAM/Q=="},{"address":134310940,"data":"HOA="},{"address":134310944,"data":"ELQLRgpJkfgsEAJGCbEJSQl4ovHpAAEonb8cEgTwQAQhQwP1AFNxIBC8DfBLuQC/sKoAIOCqACA="},{"address":134311020,"data":"ByI="},{"address":134311612,"data":"bHMCCA=="},{"address":134311790,"data":"EPAr+g=="},{"address":134311794,"data":"3Oc="},{"address":134311796,"data":"LekPUAKYD/CJ/wAovegPUFXwbYYAAAAAFfCqvQ=="},{"address":134311906,"data":"EPDr+Q=="},{"address":134311916,"data":"ELUJTCN4c7H594j6ACNP9Hpy8fc7/mNog0IE0GBgvegQQBPw678Qveh2AiA="},{"address":134312140,"data":"DfCovw=="},{"address":134316436,"data":"DPACvA=="},{"address":134316440,"data":"ASst6fhDkEZW0aHxDAMDK1LYCTlQ+CFAACxN29/4pJAmTZn4AGBP9Bl3B/sGVyFGOEYK8Gv9ACg80Zn4BzDLsx9LI0RbeAcrNNFP9JlzA/sGQwXrQwPf+HDAs/kaEGJGQxwT+AzgcUUB2gNGAuALKxhG9dG48QAPBNrQXIFCyL8I8QEIQ0QLK6i/CyMj6uNzIUbSXDhG9PdH/U/0mXMD+wZGBetGBiBGBSK2+RoQ+Pfz/gEgvej4gwAg++f4nwAg+J0DCOCqACBLdAIILekGUA7wAv696AaQ"},{"address":134316694,"data":"DvAjvQ=="},{"address":134317532,"data":"//cWvw=="},{"address":134317536,"data":"OLUA9YhlC0YMRgdKCiEoRh3wTP8oRvj3D/kQsSBGCfBf/QAgOL0Av2R7Awg="},{"address":134317608,"data":"DvAAug=="},{"address":134317628,"data":"pPjgVA=="},{"address":134327596,"data":"DPCq+g=="},{"address":134327748,"data":"AnICCA=="},{"address":134327760,"data":"WnECCA=="},{"address":134328840,"data":"+LXDeBgrBkYMRkrQGStL0BUrTNEEIQhEC/CO/yVNB0YoaAixFvDm/gvwXP8NLAXYByEAIAvwZ/4BJCngex6z9YAf9dIX8P8P8tEiRhpLDSEwRvX3Sf4ERgAo6dBkIBfwff0oYAixEfDV+yhokLFA8gJSEUkW8OD+ACgL2wUhBvEIAAvwWf85RgJGDEj197r9IEb4vQvwJv8FIQAgC/Az/vbn9fc9+MfnB/B2/8TnACTu5wC/mHUBIJx1ASCscwIICLUB8UADPykIvwEzoPhEEtuykPg9EgEiFyD192f/ASAIvQ=="},{"address":134329124,"data":"T/D/DBzq0FIevxzq0VOS6gwPk+oMD2/QGkSA6gEMQAIYv1/qQSEe0E/wAGND6lAQQ+pREaD7ATEM8ABAsfUADz6/SQBB6tNxWwBA6gEAYvF/Av0qHdiz8QBPQOvCUAi/IPABAHBHkPAADwzwAEwIv0kCTOpQIEDqUSB/OsK/0vH/A0DqwlBwR0D0AABP8AADATpd3BLxGQ/cvwDwAEBwR8LxAAJBACH6AvHC8SACAPoC/F/qMQBA8QAAU+pMAwi/IOrccHBHkvAADwDwAEwCv0AAEPQADwE6+dBA6gwAk/AADwHwAEwCv0kAEfQADwE7+dBB6gwBj+cM6tFTkuoMDxi/k+oMDwrQMPAATBi/MfAATNjRgOoBAADwAEBwR5DwAA8Xv5DwAE8IRpHwAA+R8ABPFNCS6gwPAdFCAg/Rk+oMDwPRSwIYvwhGCNGA6gEAAPAAQEDw/kBA9AAAcEdA8P5AQPRAAHBHT/D/DBzq0FIevxzq0VOS6gwPk+oMD2nQousDAoDqAQxJAk/qQCA30E/wgFND6hERQ+oQEwzwAECLQji/WwBC8X0CT/QADItCJL9bGkDqDACz61EPJL+j61EDQOpcALPrkQ8kv6PrkQNA6pwAs+vRDyS/o+vRA0Dq3AAbARi/X+ocHODR/So/9lCvi0JA68JQCL8g8AEAcEcM8ABMTOpQIH8ywr/S8f8DQOrCUHBHQPQAAE/wAAMBOjfnkvAADwDwAEwCv0AAEPQADwE6+dBA6gwAk/AADwHwAEwCv0kAEfQADwE7+dBB6gwBlecM6tFTkuoMDwjRQgJ/9H2vk+oMD3/0cK8IRnbnk+oMDwTRSwI/9EyvCEZu5zDwAEwYvzHwAEzK0TDwAEJ/9FyvMfAAQ3/0PK9f5wC/LemASIBLgUoaYI+wB68cIv8hOEYa8E//fUzf+BSSfU0BJgAubNBU+AiMFPgBHBT4BLwU+AKsGSJoRhrwPP/IRQS/BSON+BEwu/EADwTQHCIAIThGGvAv/1TpBAH197z7T/AAC7rxAA9K0A/w2/xoaQAoAPCggOpo1fgEwAwjU0MM6wMBXPgDwNHpAT6paAEyikIovwAi6mAU+AQsAThyRWhhQPCIgBT4AxwBKqzrAQwR0QArur+j64MS0rIAIgArxr/D64MT27IAI434NSCN+DYwM0YF4AIqQ9ABKxS/ACMBI8hFA9G88QoPCL+bRrvxAA9D0AArXtC88QgPP9EAJkVLEDScQozRACEYIADwnvgE8Mb6QUtCSEJJAC4IvxhG9fda+0BIb/ANAwIrAOsDEgPxAQM0vwIhACEOK8L44BDz0QAiASEZIA/w9vgAIgEhGiAP8PH4D/Bl/AEgF/B4+vnnQPL/McoakhCN+DUgmhCN+DYgACus0ItCr+fbsRT4AjycRRfSDqsD6wwCEvg4PIuxATvbsshFAvg4PCjRvPERDyXRIUrSXDuzu1yz+oPzWwlbQrtUACP6XBtIADJP6gMRA/EBAxi/ASIcKwpQ89Gd+DUgASEZIA/wrvid+DYgASEaIA/wqPgBIBfwMfo551T4CCwS+AwgE7kK8f861OfIRdjR0ecAv0gEACDcGQAgQAwBCLivACCADAEInKgDCKyoAwi8qAMIJDMAIJF0AghZcwIILekPUACYAZn09wz+vegPUAAAAAAQ8I+5"},{"address":134330384,"data":"C/Ccuw=="},{"address":134333646,"data":"CvDFvg=="},{"address":134333720,"data":"CvCoug=="},{"address":134334000,"data":"CvDRvQ=="},{"address":134334004,"data":"ELUERvn3AP4gRlYiBCH59/v9IEZXIgUh+ff2/SBGWCIGIb3oEED59++9"},{"address":134334052,"data":"8/f4vw=="},{"address":134334056,"data":"gPAAQALgAL+B8ABBQgAfv1/qQQOS6gMPf+oibH/qI2xq0E/qEmLS6xNjwb/SGEFASEBBQLi/W0IZK4i/cEcQ8ABPQPQAACDwf0AYv0BCEfAAT0H0AAEh8H9BGL9JQpLqAw8/0KLxAQJB+gP8EOsMAMPxIAMB+gPxAPAAQwLVSUJg60AAsPUADxPTsPGAfwbTQAhP6jEBAvEBAv4qUdKx8QBPQOvCUAi/IPABAEDqAwBwR0kAQOsAABD0AA+i8QEC7dGw+oD8rPEIDLLrDAIA+gzwqr8A68JQUkIYQ7y/0EAYQ3BHkvAAD4H0AAEGv4D0AAABMgE7tedP6kEDf+oibBi/f+ojbCHQkuoDDwTQkvAADwi/CEZwR5DqAQ8cvwAgcEcS8H9PBNFAACi/QPAAQHBHEvEAcjy/APUAAHBHAPAAQ0Pw/kBA9AAAcEd/6iJiFr8IRn/qI2MBRkICBr9f6kEjkOoBD0D0gABwR0/wAAME4AC/EPAAQ0i/QEJf6gAMCL9wR0PwlkMBRk/wAAAc4FDqAQIIv3BHT/AAAwrgAL9Q6gECCL9wRxHwAEMC1UBCYetBAV/qAQwCv4RGAUYAIEPwtkMIv6PxgFOj9QADvPqM8gg6o+vCUxDbAfoC/GNEAPoC/MLxIAK88QBPIPoC8kPrAgAIvyDwAQBwRwLxIAIB+gL8wvEgAlDqTAAh+gLyQ+sCAAi/IOrccHBHy7L4Ky3p8EEGRgxGAtEXS9toQ7ME8PAFIUYwRgXw4PzALQXQsC0e0cTzByQgLBrRD0xP8AwIJ0ZlaaWx4GhhaAj7APKLGIlY0+kBLKNoATCYQii/ACD4YAE9Y0YwRn1h8/fA/+jnvejwgQC/SJsAILivACA="},{"address":134334712,"data":"7/dyvg=="},{"address":134334716,"data":"LenwQTtOASWARgAgFEYPRjVwCvDR+yhGCvDO+wQgBvCZ+EFGIEb095P/ACAK8MT7KEYK8MH7ACUeLTf5FSApRiBGAdArLVLR9PeG/w8gACEBNQbwx/juLe7RACEgRvT3KfkBIh4hIEb098b7AiIrISBG9PfB+7T55DEBKwvRtPmqMUO5lPg9ErT55gED8JD/CiAG8F/4GE20+HIxa4S0+H4xpfhGMLT4XjErgLT4djGrhLT5XAH/9xP/EEn+97T86GC0+XQB//cL/wxJ/ves/ChjtPlgAUAwCvBM+rT5eAFAMArwN/oAIzNwvejwgfP3K/ur5+h2AiD4qgAggqj7OFgoOLUMRqDxVgUH0AEoAdz09/D4Ai0N2QAgOL0CLfvYeCwhRghLqL94ISHq4XEZcAEg8ucCLCFGBEuovwIhIerhcVlV9OcAv/h2AiAMeAEg"},{"address":134335892,"data":"CfCk/SLg"},{"address":134335900,"data":"ELQERhBGpPFWAgEqC0YG2AlKELwC68ECCCEZ8Gm7WCwI0QZJBkoQvAArGL8KRgghGfBeuxC8cEcacgIINHQCCDx0Agg="},{"address":134336144,"data":"8/dI/ybg"},{"address":134336152,"data":"T+pAArLx/k8P00/wngOz6xJiDdlP6gAjQ/AAQxDwAE8j+gLwGL9AQnBHT/AAAHBHEvFhDwHRQgIF0RDwAEAIv2/wAEBwR0/wAABwRw=="},{"address":134336446,"data":"CfC3vw=="},{"address":134336536,"data":"8/dmvg=="},{"address":134336540,"data":"N7UTTQRGKHDz93D6qGDz9xv92LEA8Lj5DkjCiGyxT/ZgcwCTWDIEI+UhwGgX8Or5A7C96DBA9PeFuQkjAZQAk1Qy4SHAaAnw8f/x5wOwML04dQEg4BsAIA=="},{"address":134336640,"data":"D/Dcug=="},{"address":134336644,"data":"LekPUPP3xvi96A9QAAAAABDwsro="},{"address":134336664,"data":"+/fkuA=="},{"address":134336668,"data":"LekPUArwvPm96A9QAAAAAA7wXbg="},{"address":134336748,"data":"9Pduvg=="},{"address":134336752,"data":"Len4Q0BLQU0x+AOQB0aQRghGA/EiAgwzjlrAWFX4N0BP8J9B/vcG+Qnw/voBLh3RCiOw+/PwufEBDwjYACysv8jxQAMI8UADsPvz8IABABksvwEjACNF+DcA/gC58QQPGdjf6AnwByYuOkgAAC7i0IAA4OcmSyQOT/B+UVP4JAD/94D6I0n+99X4//eN/gXrBgiI+AQAIEs1RJp4K3kS+wPyB/EZABIKASG96PhDDfCtuwAsuL/kQ6sZxPPHVBxx6ecI8T8IuOtUbwXrBgO0v0/w/zIAIhpx3ecALNvbACjZ2itpDUoOSQH7AyOqGSthGw4Tcc/nACvN0IfwAQMF68MDGnmrGebn+KoAICB2AiBAqwAgAAD/QuCvACBf8248DWYZAA=="},{"address":134337048,"data":"BvCuvg=="},{"address":134337052,"data":"ASst6fBHnEYERhVGbNEKKSXRQEvYeQAoUNDU+EABAChM0GFoBylv3ENo0xgC1IJok0Jp2wAtadp5sQE5IEbu9/341PhAAQAtA2i4v4FoW2q0vwHx/zEAIZhHASAu4AspUtEtTjN4ACsUvwEnACcd0CpK0ukBiU/wAA5P8AwKUWlxRRPd0GhwRJD7+fEJ+xEBCvsB8QjrAQCAaAEoA9FY+AEQCykD0A7xAQ7o5wAgherlcqLr5XIBKgLcmLm96PCHC7GA8AEDAC0zcMi/YkZP8AED2L9P8P8yCyEgRvH3bvw3cLrnACPu5w4rA9EFI/H3Zfyy5wYrB9HQ+EABA2ibaZhHCvBr+KjnACDX5wcppNABMZPn4KoAIEywACC4rwAgLekPUCBGCvBT+L3oD1AAAAAACfDuuAC/"},{"address":134337368,"data":"LekPUCBGCfC3/r3oD1AAAAAACfARuAC/"},{"address":134337392,"data":"CvBCuA=="},{"address":134337396,"data":"LekPUADwFPi96A9QLekAUADwBvgDtPP36f8DvL3oAJAAAAAABfA4uw=="},{"address":134337440,"data":"CvAwuA=="},{"address":134337444,"data":"BUsGShtokmiaQh+/BErTaAEz02BwRwC/6LIAIEgEACAUeAEg"},{"address":134337920,"data":"B/BuvQ=="},{"address":134337924,"data":"LenzQRZGQUoNRpL4LBAERhG5kn8BKgLQtPmsIRK7PEqS+EBxkvhEwQAgh0Jo2RL4AOARGL7xAA9l0JH4EOGuRWHRkfgw4Z5FXdG88QAPBdCR+CDhlPg9Eo5FVNEAIxNUAJM24CtIlPg9EhIjA/sBA0/wAAwffAHrwQNbAADrAwiGRmdFBtkY+AwAhUID0AzxAQz25zTQEiAA+wHgAT//sgd0b/ARAGNESENzRKDrDgAA6wMOd0UI2ZP4AeAD+AHrk/gI4IP4B+Dy5ze5lPg4AgCXM0YqRgchEOC8RRDREvH/Mhi/ASKU+DgCFfAP/wAjlPg4AgCTKkYzRgYh8/eA/QKwvejwgQEwj+cAv7CqACCQGgAgOHcCIA=="},{"address":134344190,"data":"8fch+Q=="},{"address":134344202,"data":"r/MAgA=="},{"address":134347290,"data":"T/RAYg=="},{"address":134347304,"data":"T/SAcg=="},{"address":134348654,"data":"8fe9+Q=="},{"address":134349716,"data":"8Pfk/Q=="},{"address":134357776,"data":"AfDW/w=="},{"address":134357856,"data":"5vdU+w=="},{"address":134358272,"data":"APAAuA=="},{"address":134358276,"data":"LenwT3RLAnt0TDL4A5B0T5WwyfMJCUpGBKkGRvH3HvgAJU1FTNNvTAStKx0CkwSrS0QqHZNCwPDLgGt4BvVAWPArCPEyCF/R42gTuSNgY2CjYCNoI2EEI2NhASOI+AAwK3gD8A8DBitz0A8rc9AFKxS/AyMBI9/4cLEAk2scmPgAIAAqY9AT+AErAZLiaNT4EKAAKmHQYmhSRYy/ACIBImdpB+sKAQAqWdFiaJFCb9MAIoj4ACAAmVobkULf0kbgBKtbXfgrHdHt95z/o3jieJpCFdCU+ADAOmhf+oz8oOsCDqJoQvgs4AzxAQPieNuymkIIvwAjI3CjeAEz27KjcMfpAAEBNYznmPgAIBqxGgam1fcrpNDyajNqmkIX0LNq8mk1+AEPA+tDA9EY0FKreItws2oyagEzk0KovwAjs2LzagEz82IjiwEzm7IjgwKda+cCI4/nASON5wEioOex9UBfFdO68QAPotDiaAAqn9BiaHkckUKb0jpGC+sKARpIA5MU8Gf6ACIDm8T4CKAiYSJpAZm4GAfxAQ4A+AsQ9ylP8AEAxPgU4Ij4AACD0bT4GMAr+ALAAusLAAEyckQi8AECImDiaAM/ATJHgOJgb+cVsL3o8I8AvwZsAEBQsAAgOAQAIBx3AiDiOQAg"},{"address":134359544,"data":"6veSuQ=="},{"address":134359560,"data":"+ve0vA=="},{"address":134360224,"data":"5feevA=="},{"address":134360228,"data":"sPmqIXC1Gruw+eQxA/H/PNzxAAND6wwDFEah8QwGHi4i2DZN9UDtByDU5Cke0NspIt3jKRrdzSkq3dUpId3lKSTQJd3qKS7cg/ABA9uyG+ABKgbRsPnKQWYedEJ0QQAj2+cAIxxG2Oc3Kd7RsPmmAAAo4NEBIwfgzCn30M0p9dDZ55MeGL8BIxhGcL0THPnnGikE0NgpBtES8f8z8ucAKhi/ASPw59kpAtGE8AED6+ftKQPRASoIvyNG8efsKevQKSkF0DYpA9DbKQXd4ykH3LL6gvNbCdfnzCn50M0p99AeKQXRAioYvwAjCL8BI8vnKykB0QIq+OcAI8XnA4AAQA=="},{"address":134360964,"data":"EOA="},{"address":134360968,"data":"WCgC0QRLGHhwR1Y4ASiavwJLGFwAIHBH+HYCIAx4ASA="},{"address":134361500,"data":"BPAPuA=="},{"address":134361504,"data":"8LWt9RN9BUZP9IByDkYIqAAhE/Bi+QIhKB0D8MH/BEYwuQchIEYD8KL+DfUTffC9AasyRgYhKEbt94r+ACjw0AGo7ffx/gVGCLkJIernBPH/EQH1f0EJAgnwJPwAKBPbT/SAcgipKEYO8CL7xkP2DyhGDvDz/ihGD/BG/ShGD/AT/R65BSHN5wAm8echRgIiSKgAJAPwW/4nRgirQPIDFkUcB3AAIqEY/ykP2JlckPgAwMkJkUBB6gwBAXCZXAEyAfB/AQcqBfgBG+zRBzS0QgPxBwMG0UDyJxJIqRog7fc1/KLnKEbb5w=="},{"address":134364388,"data":"APC4vw=="},{"address":134364896,"data":"AN4="},{"address":134364900,"data":"H7UAJAGUrfgMQAL1AFIQTACUjfgHEDAkAvB/AdIRjfgEQI34BgCN+Akg9yQD8H8CaEbD88YTjfgNQI34CBCN+AogjfgLMA7wA/wEsBC9AL8MAPA+"},{"address":134365044,"data":"AN4="},{"address":134365048,"data":"LenwQ631F30DRiZKFiEGqBLwgPoKIgapDKgP8KX8BEYAKDjRIEkhT9/4iIAMqO33TflP8HxZBUZFs1f4JGAwRvj3bv8FRvj3DfwBRjBG+PdT+0FG9/eq+UlG+PdP+/j3X/+w9Xp/BL8BNQAgzekAUCNGD0oPIQKoEvBM+gKpDKjt9yT5ATSALAVG1dEMqA/wyvgAuQ25T/D/MA31F3296PCDAL88ogMI7HECCOSwACD2cQIIAAB6RAorLen3T4FGHUYK0QImpfEJAwErC9kD8Nf5ASADsL3o8I8BK0/wAwbx2AAg9ucdTAotDL8XRlccokYB8QEIBPUZa5T4PzJDRRbRCi0Mv5T4WDKU+Fkye7k6RjFGIEbt9y38lPhBIpT4QBIAlCNGATrZ+FAA7Pcc+AT1GXRcReDRSEbn97P6CEsbeE/0GXAxRgD7A6Dt9x7+BiIBRjBG7Pev/7jn+J8AIOCqACA="},{"address":134365576,"data":"AN4="},{"address":134365580,"data":"OLUeTCN4S7Hs97j5o2jAGhtLmEIC2QAg+Pc6/xlN62ibuWt6e7kAI+JomkIh0ONg7PdS/AizFEjy98j/Eki96DhAAPDlu+tr7ufs92f8ACjp0A5LA+tQA7P78PDjaAohAfsTAgYyDCqEvwUwkPvx89rnYmjraJpC2tE4vTh1ASCfhgEASJsAIOAbACAARsMj"},{"address":134365888,"data":"LekBUIGw7fcl+AGwvegBkA=="},{"address":134367594,"data":"DuA="},{"address":134367596,"data":"LekPUACYT/AAAev3Uf296A9QAAAAAAfwt7gAvw=="},{"address":134367642,"data":"AN4="},{"address":134367644,"data":"LenwTztL0PgMgNloxYjf+ACxOUrL+AQQBkYYejdLibAAKQi/E0Y2STZKAJMAJAE1ACgIvwpGBvL6MwwhT/ASCQWoEfBV/QIn+Pfe/CpG3CMKIUBGzekAlALwKPspRk/2ZWMpSnggzekARwfw0/opRk32IDMFqnggzekARAfwyvoqRksj6yFARs3pAJQC8A77lvgeJE32IDpP9mVjokIIv1NGKUYG8gdCT/SWcM3pAEcH8LD69YhRNUEjzekAlCpG6yFARgLw8vrb+Awwa7EPSgghA6gR8Az9zekAR1NGA6opRk/0lnAH8JX67Pdr/Amwvejwj0ibACBwjAMIdIwDCEh0AghAdAIIvIwDCIiMAwg4dQEgBksbiDu5BktYaZtomEK0vwAgASBwRwEgcEcAv2hqACBQagAg"},{"address":134367964,"data":"AN4="},{"address":134367968,"data":"OLUpTWIqNfghQBnQBdgGKhzQJioj0AAgBuBjKgXQZSr52AAgJfghADi92wGD9H5TBPB/AEPqAAQl+CFAASDz5yTwfwCD8H8EBEP15wXrgQGD8EADIByLcBi/ASDk5wAs2dCE9H9UhPA/BO0s5tgF64EBCyKJeIHwQAFD6sERpPHpAwErmL8A60QDkPg9Ap2/W4sD9IBDGUOh9QBRROoAIOz3VvrK5wC/NHYCIC3p+EMoS8DzASdP9Bl1fUPEsgXrAwi3LAXxGgUORh1EmUYn2SBG+PfP+DJGIUZARuj3gPik8eUDASsB2cgsENG1+coxASsM0bX5kDFLuU/0GXMD+weTtfnMAZP4PRL791/+NfkUEET0gDAFIr3o+EPs9xi6tfmQMQIr1tAeLAvRsfFgANHUASEfKKi/HyD894/4AvDr+8jnKyzG0bHxYADD1AIh8OcAv/ifACAt6Q9Q//c4/wAovegPUEbwA4IAAAAABvDXuQC/"},{"address":134368344,"data":"LekPUAHwfv0AKL3oD1AYv3BHAAAAAP/3O7gAvw=="},{"address":134369212,"data":"C3gCKwrQCkRZHJFwBElB8pQSASsYvxFG7PdeuHBHAL/QAQEA"},{"address":134369312,"data":"LekPUPj3vvm96A9QLekAUADwBvgDtOz3k/kDvL3oAJAAAAAA8vdEuA=="},{"address":134369376,"data":"LenwT31Lfkx+T5T4AJADRIWwk/gBgA1GT/qI8wZGAakCqAGT7Pes+d3pAjBP9Bl7whq48QEPBfsC9Qv7CXtA8v8yuEaV+/LyA+sCBQnRaR002l1CVUNv8AQC0hqV+/L1HURpSiF8ASkUvxFGURwXRpH48KC68QAPAPC4gE/0mXIC+wliCOtCArL5GhAAIrwYlPgIwLRFHdC88QAPGNAMMvAq9NFZTOWATxt6QnpBonIKAiZyhPgJkCJgEuAFLcO/BT1FQ0IfACXIv5X78vXI5wAu6NFiekpF5tG0+QQgikLi0aJ6ACp90bT5BsCs6wEC1w8AKtS/f0LH8QEHahpP6tJ+ACrUv87xAALO8QECl0IUvwEnACencmTRuvECD2PRZUXIvwNGnEUM0CdopesMAMfrAy4A+w7wo+sMA5D78/M7RCNgJ2iANz8S6BvDDwAo1L9bQsPxAQOaQhS/ASMAI6NyGL8vRrlC5YBC0DpGMUZYRuf3df23LgPdOUYwRvf3uf1P9JlzA/sJYwjrQwMFIrP5GhAwRuv3G/+68QAPEdBP9JlzA/sJaQjrSQmjern5GiCigDO5FEuj+PJgo/j0IKP49lAQS7P58iCyQgfRuvEADwHQonoSsQAio/jyIAWwvejwjy9GvucPRrznL0YURrznDiIwRuv36/7R5/idAwjgqgAg+J8AIBx3ASAAeAEgCgILDAxAiQANAGEkDgAPAIpAEACLQBEAhQCGABICEwwUQIwAFQBiJBYAFwCNQBgAjkAZAFYACAAbABoAHAAdAI8AkECRQJJAHgAfAJNAIACUQCEABwAiACMAlQCWQJdAmEAkACUAmUAmAJpAJwCHQCgAmwCcANcAnQBNANRATgDVQFAA2EBPANZApIAGAKWApsCnwKjALAAtAKlALgCqQC8Aq0CeAJ9AoEChQCkAKgCiQCsAo0DSQEkA00C2ALcAuAC5ADUAukA2ALtANwC8QDgAvUBVADkArACtAK4ArwCwADAAsUAxALJAMgCzQDMAtEA0ALVAUwBUAL4AvwDAAMEAwgDDAMQAxQDGAMcAyADJAMoAywDMAM0AOgDOQDsAz0A8AD4APQAAANkA2gDbANwA3QDeAN8A4ABRAOFAUgDiQNAAPwBAQEEAQgDRQEMARABoAGkAagBXAGsARQBGQEcASABYAEoASwBMAGYA6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGcAAAAAAAAAAAAAAGQACQCIQAMAgQACAIJABQCDAAQAhEABAIAAbADpAG0A6kDjQORA5UBZAFoA5kBbAOdAXABdAAAAXiRfAAAAAABlQGAAYwAt6fhPhxi39aB/qL9P9KB3IOrgda9CPt3OGPAuqL/wJiHq4XSmQjbdCpjr9636G0sbShtokmiCRhpIoPWWeJpCGL+ARqFGp+sFC0hGAfAK/VpGUUYoRBDw6v8J8QEDnkIX0QE/ECaV+/b2xvEBBgbrJxYkEU/qKRkI6yUVFCehRQnbB/sEUDJGASEQ8ND/ATT155lG2ee96PiPAL/osgAgSAQAIFZ7ASAt6fNBI04kTZb4KUAjT0yx62gjs+v3zvoIsyFMBOtQBLT78PRreguzO4mW+ClQ/bGW+CqAOnvquQEjPIG9cof4C4A7cxdPACY7eLNCHtkzRipGQUYgRgbwBfwBNvTn62gTsTyJACzd0exr2+ejstznqEbf5434AlCN+AOAvfgCEHqJkULY0TqJmkLV0QKwvejwgQC/sKoAIEibACAodQEgAIeTA9ivACA4tQVGDEbn9437B0uV+D0iG3iaQgbRIEYGIgAhveg4QOv3OL04vQC/4KoAIA=="},{"address":134372110,"data":"6vfR/g=="},{"address":134373232,"data":"9fco+w=="},{"address":134373236,"data":"8LUnTrb58lCHsARGRbFDaatCQtGFabb59DDvGn1CfUHiiKGI4GgAJ4AjATIBMQCXAfB4+GOJ4oihiOBoAJcaRAE6gCMBMQHwbfggRun3Pv8Ns7b58iATSxNEA6mT+QEwA5MEqOv3AvoEnbb59hAFm+KISBt+IVsbQUNP9v91kfvz8aCICyPN6QA1AiMBRBpE4GgB8B/4B7DwvQAlwOcAvxx3ASD4nQMILenzQQAlJk4ERi9GlvhAMatCDtmrGShGk/ggIQCXACMSIev3ofgUIAAh/PdL/QE17Off+HCAACVP9Bl3RLMH+wWDk/hDYjFGKEbq9yf/A0ZAuSlGFiAyRuv3nvgUIAAh/Pcw/QE1BC3o0er3uf+YuYSxDEuT+EMiACMZRhYg6/eL+BQgACECsL3o8EH89xq9JkbY5yJG7+cCsL3o8IEAv5AaACD4nwAgcLUFRgxG6/cP/CFGKEaV+D1i6/cV/iJGAPUAUzFGeyC96HBA/ff8vg=="},{"address":134373640,"data":"LekPUOr3sP296A9QAAAAAADwA7k="},{"address":134373812,"data":"6veA+g=="},{"address":134373926,"data":"9vct+w=="},{"address":134374024,"data":"APCO/w=="},{"address":134374174,"data":"//fzvg=="},{"address":134374284,"data":"9vfkvw=="},{"address":134374314,"data":"APBB/ang"},{"address":134374320,"data":"BUvbaDu5BUsFShtokmiaQgHQDPBzunBHFHgBIOiyACBIBAAg"},{"address":134374412,"data":"OE3f+OSQ3/jkgN/45KABIy3ph0irdE/wAAurfAPw/wcruet8K7kBIAzw7vv15wAjq3QAJu50a33Z+ABAbnXbsgAs6tCjRTHQVEUv0EjyEEfwI0/0oHIxRjBGAJb+9/D/AJcBI0/0oHIWITBG/vfo/wCXASNP9KByOyEwRv734P+k6wgDX0JfQSNoIEYbaJhHI2ggRltomEcPsQDwCf8M8P/5KCAM8LD7o0a255OxREUS0QAgKX0AkE/0oHL+98D/AC/h0Zj4CjRTuSNoIEZbaJhH5OdERfPQAC/20AAn0+cBJ9XnFHgBIEgEACBgEgAg3BkAIA=="},{"address":134374682,"data":"AN4="},{"address":134374698,"data":"9vcHvw=="},{"address":134374762,"data":"6vd9+Q=="},{"address":134374778,"data":"6vfe/g=="},{"address":134374784,"data":"LenwT5H4IGCR+CGQrfUDfYJGDUYALmXRufqJ+E/qWBhseRTwEAMCk1/QuPEAD2nQFPADBATQTkuT+CwwACth0ASolfgjsOv3f/mqHQSrBfEeDBBoUWgfRgPHCDJiRTtG99ESeDpwK0YAJ5P4JRCT+CQgQurBEqfx6QEBKUbY6i8MvwIhASFL+gHxiQMB9IBBCkM5RgSoA5MBN+v3G/kDm+0vA/ECA+DRC/ABAjlGBKjr9xD5uPEADyvRAT4G8A8GBKtKRjFGK0jt9zD9KkrN+ACQICEzRilID/AY/8giJ0knSA3gT/AACJrnJksceCBLk/gsMAAro9AjSSRIT/R6cur3YPkN9QN9vejwj6L1AFK/5x9LT/QZcgL7BDIN8SoBBKj29yv5AptzuZX4IjBbuRRJEEiKeEl4BKvt9/f8yCIUSQ9I6vc++QlLk/gsMCO5CvEYAOj3HPrU5wpLG3ijQtDRACEK8RgA5/es/8rnAL+wqgAg/A0AIJC5Awj5dgIgZLkDCOCqACC8uQMIpLkDCPifACB8uQMIQgAO0rLx/k8L00/wngOz6xJiCdRP6gAjQ/AAQyP6AvBwR0/wAABwRxLxYQ8B0UICAtFP8P8wcEdP8AAAcEcAvw=="},{"address":134375260,"data":"LenwT8t4DkZ9K4ewDEY2+AJbEtELeU0rLtEELSzdKUYwRgXwu/0IsQEgA+ApRjBG9Pc8/Qewvejwjz4rHNGLeXMrWtAS2GQrGNByK0nQYCsS0Qkt6NHMeQEs5dEN8QoA5fdk/wKo6vd//N3ndCsT0KPxfAIBKiHZACDb5wkt09E6S8p5k/gsMJpCzdAAIwEiGiH891n9x+cJLe3Ry3kT8BAAx9AySgPwAwNP9BlwQ/AQAQD7AyDp96f4tecMLbPRSnoJekHqwhGh9QBRXSmr2ChKKUh9Kwy/E0YDRjBGmEei57X1AH+f0Qt5MCuc0TFG//eY/gDw2P2W57X1oH+70Qt5MCu40ZH4IjACK7TRF0uT+CwwASuv0RhO3/hksHNxE0sAJU/0GXkJ+wU6BOuFGAAnmPgnEJj4JiABk0LqwRKi9QBSG/gHEFBGATfr9yD4Gy8I8QIIAZvr0QE1BC3j0QAjc3Hq9xL6xOcAv7CqACD4nwAgMQsBCJ28AgjgqgAgdHECCPog6fdxvw=="},{"address":134375978,"data":"vuQ="},{"address":134375980,"data":"LekPUCBG6Pf3/73oD1AAAAAA8ff1vQC/"},{"address":134376044,"data":"LekPUOr3/vi96A9QAAAAAPX3Tr0="},{"address":134376392,"data":"AkuT+EAx6ve1vgAAkBoAIA=="},{"address":134376516,"data":"Len4QxZMF04HRohGJUbjaCOzcrajaDOxYmijaJpCIr8AI2Ngo2Bitmtomlui6wgCmRkSsgAqsfgCkA/cAjE4Rv33LvhytmtoBTNLRCPwAQNrYOtoATvrYGK22Oe96PiDHHcCIOI5ACA="},{"address":134376672,"data":"LekPUCBGAPDW+r3oD1AAAAAA8ffSugC/"},{"address":134376716,"data":"8LUSTMGwB0YgaAvwcfkBIiEdIGgL8I75ACY1Rr5CEtJP9IByaUYgaArwjP2w9YB/AkYH0ShGaUYI8JD6BvWAdgVG6+cAJShGQbDwvZh1ASA="},{"address":134376860,"data":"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"},{"address":134382744,"data":"6PfkvQ=="},{"address":134382748,"data":"LekYSAhMI3hLuej3L/gHSgAjEOsCC0HrAwzE6QK8IHiA8AEAvegYiNh2AiBAQg8A"},{"address":134386952,"data":"QPIAAQ=="},{"address":134393852,"data":"+fccvg=="},{"address":134393934,"data":"1ec="},{"address":134394214,"data":"8feZvw=="},{"address":134396656,"data":"+Pc8vw=="},{"address":134396714,"data":"7/dlvg=="},{"address":134396900,"data":"+/dmug=="},{"address":134396904,"data":"LekPUACY5PeF/r3oD1AAAAAA4vdHuQC/"},{"address":134397084,"data":"H7UERomzofErAworJ9gYStBcACPN6QAzQ/bwY634AjAwI434BDB9I434BjBP8gFzrfgMMKN5jfgIMAD1AFDjeY34CTAA8H8DwPPGEI34CwBoRo34CjDl9+f5BLAQvQhG+/fo+AHwrv3T5wEg0ecAv0GwACA="},{"address":134398396,"data":"5Pd2vQ=="},{"address":134398400,"data":"LenwT4mw3ekSRR5GI2jd+FCwG2ggRohGkkaYRyNoB0ZbaCBGmEeBRjBG2/fj/wf7APMDkwOazfgAsEtGUUZARvn3JPkoRuT35ftFRgSQA5ql6wgDmkIs3XsZT/AACwWTy0Uj2iNoMXibaFpGIEaYRwvrCgLvKhbYAUYrRpmxBZiYQhDdyAcL1bP1oH8I0hBGB5MGkvr3LP4HmwSawlQGmgEzSQjq5wvxAQvZ5wE2PUTN5wmwvejwT/r3mrgHtQhGEUYaRgWbAJMEm/n33/j694/4BEsBIhp0A7Bd+ATrBvAFuwC/FHgBIA=="},{"address":134398712,"data":"LenwT8OwBUaJRuT3Afm8T3hh7ngQLrhGIdAE2AEuAPCPgAAkiOASLgDwEoEULvjRufEFD0DwYoF8fgAsAPBegd/49KKvSvhoousKCLj1gH9A8iGBrEpJRuX3Lvhs4AQhaBj69/H+ufEODwdGBtFDHrP1cD8C0hDw/wQB0AchROCiS9/4uJLT+ACg2fgAgHG2n05K9IByGmBP9H9CAZMyYL/zT4+/82+P3/iUsplJCCJYRuT3c/hQs9n4ADCYRSbRuPEADyPQlEjk9wb9+LH69+n82/gAMAEzHdC/80+Pv/NvjyyxM2gT9H9PDL8BJAAkT/R/QzNgAZvD+ACgv/NPj7/zb49htmy5CiEAICDg+vfJ/AAk4efZ+ABAqOsEAlRCVEHa5wUhBfEIAPr3jf45RgJGekjk9+78IEZDsL3o8I8CISgd+veA/jt+BkYbuQQh+vdh/UvgO2lCHJpCBdF7fgArDL8BIQIh8ueYQgLR+miQQgLZAyEYRurnufWWfwHQByHl5wKpBfEOAwhGBfWbdaPxCAyg6wEOACIO6wIE/ywQ2FQcE/gInEn6Avkc+AQgBxkC8H8CQurJEgcsB/gBLCJG6tEIM6tCAPEHAODR2PgAMAbx/xAA9X9AW2gAAphHBEYwuU5KBSEwRuT3Zf8BJKLn2PgQMAEzyPgQMNj4DDCeQgbSMwcB0eT3RPoBITBGnufY+AAw2PgEAJtomEfY+AgwmEIC0D9KBiHd59j4ADDbaDuxASAG8H/4AiEwRvr36vx55wEjiPgZMOT3I/r05wQhaBj69/j9ufEJDwRGf/QNr7D1cD8/9gmvAUYEIgKo+vfB/CJGBUYrSQAgAvB4/gUiAUYoRvr3tvxKRgKpEyDk97D6q+cIIX9o+ve8/CNJI0jk9+H7ACEIRv/3VfoAIQEg//dR+jBGBvAw+wEhACD/90r6ASEIRgKt//dF+kJGUUYoRgnwSv/69wr8v/NPj7/zb48H8v9yIvT/YkXwAQUi8AcCD0kMSKhHHecEIQTnuHUBIBwEAQg1CgEIFO0A4CjtAOB5dAIIAPgHCIxzAggcCgEIKAoBCACAAAhGCgEIWAoBCABABAikAwEI+P8DCPj/Bwgt6QZQ+vcG/L3oBpA="},{"address":134400736,"data":"6vdIug=="},{"address":134403576,"data":"7/dEvQ=="},{"address":134405040,"data":"+fcuvA=="},{"address":134424112,"data":"OLUITAAjBUYHSGN2I3bk9zX9I2jbaAuxKEaYR73oOED099i+uHUBINwZACA="},{"address":134424372,"data":"OLUERgkg+/eR+MIHBUYG1SFGD0sx+AIrGGjh95H4qwcU1QxLWGgjiAwrBNEhRr3oOEDw9zO6I3nheBsEQ+oBI6F4GUO96DhA8PfWvDi9AL98mgAgBDkAIA=="},{"address":134424748,"data":"LenwT0RPO3yHsAArddBDS9P4CJBCS9P4AKCp6woBSEJIQfT3G/y7Rk/wAAgUIwP7CPMCk0/w/zEAJBQsadACm+UYC+sEA5P4QiMqudFFV9GT+BYiACpT0AAi0UWD+EIjCL+D+BYiFCKV+/L2AvsWUhIBNgEAkgbxEAIBkilKAZiGQhrQMEbN6QQj9Pe7+gCbwxgDk93pBCNP8AAMA5gQ+AzgIUgM8QEMjuoCArzxEA8A+wLy8tEBNuHnk/huBK0AILF4GdD4nAWQQhnQPUSx8f8/CL8hRsX4nCUBIoP4biQBNBUsqdEI8QEIuPEPDwvxFAub0QhLACJadAewvejwj0oc7dBiHkBG3fd0/E/w/zHm50sc59D15xR4ASBIBAAg6LIAIMWdHIGTAQAB"},{"address":134426342,"data":"1ff7vQ=="},{"address":134427792,"data":"N7UOTBIjA/sBQQt8ATvNGMxcK3o6sQAiAJIFISJG3fdp/gOwML0GTSl4gfABASlwAJJE6sESAiHx5wC/OHcCIJSaACA="},{"address":134430892,"data":"+PeIuA=="},{"address":134430896,"data":"Len3TxxGQEuRRpP4LCAFRg9GErmbfwErZNC1+awhACpg0DpJlfg9QhIjA/sEEwTrxAtP6ksLk/gQoAHrCwYAI4hGmkUE2fFcj0I80AEz+OeV+Dgy/ys50BLx/zIYvwEiEiMD+wSDGXwIKQvRByEZdCdJM0aLRFl4A/gBGxl62XGbRfjREiMD+wSEI3zhGOdUATMjdIH4CJAasbrxAA8A0WJ8lfg9EpX4OAL/95n5uvEADwjQACOV+DgCAJM6RktGBiHd9wf4A7C96PCPACI5RihG2Pcl/cCy/yiF+DgC8tAAIr3nIkY5RihG2PcZ/f8o6dAISxp4gvABAhpwAiEAlEtGR+rCEtznsKoAIDh3AiA/dwIglJoAIA=="},{"address":134431176,"data":"8vc+vw=="},{"address":134431180,"data":"LenwQSJOBEYwaP33Ef/y94f/ACw60AUiHkkwHQLwo/kFRpi7MB3T99//Bygu0XR6MDzjsgkrKdizeqPxMAIJKiTYCiIC+wQ0E0vf+FCAk/gsMAErpPEwBAy/BCYBJk/0GXcH+wWDs/nkIQEqC9Gz+aohQrmz+eYhlEIE0ZP4PRIgRuz3LfsBNa5C6tG96PCBmHUBIIF0AgiwqgAg+J8AIA=="},{"address":134431344,"data":"8vf4vg=="},{"address":134431348,"data":"AkYCSQAg+vf1vwC/AEAECA=="},{"address":134431364,"data":"8vcIvw=="},{"address":134431368,"data":"+LVMeAt4BPADBAUmBvsEBg4rBUYG8Q0GGdGnADsZA0SKeFpzm3sTsQErBdEiuQAiMUYoRvD3fv48RCxEo3uDuQEiMUYoRr3o+EDw93O+CisR0Yt4XSsF0QTrhAQlRMt4q3P4vRwrAtEAIjFG6+ciK/fRASL55xYr89GLeATrhAQERAEzY3Tc90H+qGBI9rgBKEa96PhA3Pe5vg=="},{"address":134431672,"data":"8vdhvg=="},{"address":134431676,"data":"ELUVSNz3KvogsxRMYCIAISBGAvBU+BkiEUlgHALwvfhsIoT4RSB/IgEjhPhHIGQihPhBMIT4QzCE+EQwhPhGMIT4TyCE+FIwhPhcMIT4XTDr99T/ACAQvRSJAwhoCgAgTIkDCA=="},{"address":134433732,"data":"f7USSxJKk/gsQBJNpAAE8AQDFHgqeBxDRPCABJqxokIR0AAjBK7N+AIwzfgGMM34CjAMIyb4ED0N8QIA1/dC/TBG/feV/SxwBLBwvbCqACDgqgAgdHYCIA=="},{"address":134442012,"data":"KAAAAA=="},{"address":134449960,"data":"H3MCCA=="},{"address":134449964,"data":"MnMCCA=="},{"address":134449968,"data":"DHMCCA=="}],"result":{"image_sha256":"6d828b8e1224850f225c6d1263186a81fed2e1c76d2c8615154cda66ef450a85"}}</script>
+<script type="module">
+// The browser's patcher.py: makes the new update file from the owner's copy of Waldorf's, on their computer.
+const FORMAT = 'wmpatch 1';
+const HOST_FILE = 'M_Host_Firmware.dfu';
+const IMAGE_BASE = 0x08008000;
+const IMAGE_LIMIT = 0x0803fffc;           // the boot loader takes an image that ends at or below this address
+const MAX_FILE_BYTES = 1000000;
+
+// DfuSe file: a prefix, one target with one element, a suffix with Waldorf's USB IDs.
+const DFU_VENDOR = 0x12e6, DFU_PRODUCT = 0x0025, DFU_SPEC = 0x011a;
+const DFU_VERSION = 0x0111;               // shown by the boot loader, which has room for Waldorf's number only
+const DFU_PREFIX_BYTES = 11, DFU_TARGET_BYTES = 274, DFU_ELEMENT_BYTES = 8, DFU_SUFFIX_BYTES = 16, DFU_NAME_BYTES = 255;
+const DFU_NAME = 'firmware';
+
+// Zip records (PKWARE APPNOTE): signatures and the sizes of their fixed parts.
+const ZIP_LOCAL = 0x04034b50, ZIP_CENTRAL = 0x02014b50, ZIP_END = 0x06054b50;
+const ZIP_LOCAL_BYTES = 30, ZIP_CENTRAL_BYTES = 46, ZIP_END_BYTES = 22;
+const ZIP_STORED = 0, ZIP_DEFLATED = 8;
+
+function require(condition, message) {
+  if (!condition) throw new Error(message);
+}
+const viewOf = bytes => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+const textBytes = text => new TextEncoder().encode(text);
+
+async function sha256(bytes) {
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+const CRC_TABLE = Uint32Array.from({length: 256}, (_, n) => {
+  for (let bit = 0; bit < 8; bit++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
+  return n >>> 0;
+});
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  return ~crc >>> 0;
+}
+// The CRC of a DfuSe file: CRC-32 without the final inversion.
+const dfuCrc = bytes => ~crc32(bytes) >>> 0;
+const fromBase64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+
+async function inflate(packed) {
+  const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+// The host file in Waldorf's zip.
+async function unzipHost(zip) {
+  const damaged = 'This zip file is damaged. Download it again.', view = viewOf(zip);
+  let end = zip.length - ZIP_END_BYTES;
+  while (end >= 0 && view.getUint32(end, true) !== ZIP_END) end--;
+  require(end >= 0, damaged);
+  let at = view.getUint32(end + 16, true), found = null;
+  for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+    require(at + ZIP_CENTRAL_BYTES <= zip.length && view.getUint32(at, true) === ZIP_CENTRAL, damaged);
+    const nameBytes = view.getUint16(at + 28, true);
+    const name = new TextDecoder().decode(zip.subarray(at + ZIP_CENTRAL_BYTES, at + ZIP_CENTRAL_BYTES + nameBytes));
+    if (name.split('/').pop() === HOST_FILE && !name.startsWith('__MACOSX')) {
+      require(!found, `There is more than one ${HOST_FILE} in this zip file.`);
+      found = {method: view.getUint16(at + 10, true), packed: view.getUint32(at + 20, true),
+               size: view.getUint32(at + 24, true), local: view.getUint32(at + 42, true)};
+    }
+    at += ZIP_CENTRAL_BYTES + nameBytes + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+  }
+  require(found, `There is no ${HOST_FILE} in this zip file.`);
+  require(found.size <= MAX_FILE_BYTES && found.local + ZIP_LOCAL_BYTES <= zip.length &&
+    view.getUint32(found.local, true) === ZIP_LOCAL, damaged);
+  const start = found.local + ZIP_LOCAL_BYTES + view.getUint16(found.local + 26, true) + view.getUint16(found.local + 28, true);
+  const packed = zip.slice(start, start + found.packed);
+  require(found.method === ZIP_STORED || found.method === ZIP_DEFLATED, damaged);
+  return found.method === ZIP_STORED ? packed : inflate(packed);
+}
+
+// The firmware image in a DfuSe file.
+function dfuImage(file) {
+  const start = DFU_PREFIX_BYTES + DFU_TARGET_BYTES, wrong = `This is not a ${HOST_FILE}.`;
+  require(file.length >= start + DFU_ELEMENT_BYTES + DFU_SUFFIX_BYTES &&
+    new TextDecoder().decode(file.subarray(0, 5)) === 'DfuSe', wrong);
+  const view = viewOf(file), size = view.getUint32(start + 4, true);
+  require(view.getUint32(start, true) === IMAGE_BASE && start + DFU_ELEMENT_BYTES + size <= file.length, wrong);
+  return file.slice(start + DFU_ELEMENT_BYTES, start + DFU_ELEMENT_BYTES + size);
+}
+
+function dfuFile(image) {
+  const total = DFU_PREFIX_BYTES + DFU_TARGET_BYTES + DFU_ELEMENT_BYTES + image.length + DFU_SUFFIX_BYTES;
+  const file = new Uint8Array(total), view = viewOf(file);
+  file.set(textBytes('DfuSe'));
+  view.setUint8(5, 1);
+  view.setUint32(6, total, true);
+  view.setUint8(10, 1);
+  let at = DFU_PREFIX_BYTES;
+  file.set(textBytes('Target'), at);
+  view.setUint8(at + 6, 0);
+  view.setUint32(at + 7, 1, true);
+  file.set(textBytes(DFU_NAME), at + 11);
+  view.setUint32(at + 11 + DFU_NAME_BYTES, DFU_ELEMENT_BYTES + image.length, true);
+  view.setUint32(at + 15 + DFU_NAME_BYTES, 1, true);
+  at += DFU_TARGET_BYTES;
+  view.setUint32(at, IMAGE_BASE, true);
+  view.setUint32(at + 4, image.length, true);
+  file.set(image, at + DFU_ELEMENT_BYTES);
+  at += DFU_ELEMENT_BYTES + image.length;
+  [DFU_VERSION, DFU_PRODUCT, DFU_VENDOR, DFU_SPEC].forEach((word, k) => view.setUint16(at + 2 * k, word, true));
+  file.set(textBytes('UFD'), at + 8);
+  view.setUint8(at + 11, DFU_SUFFIX_BYTES);
+  view.setUint32(at + 12, dfuCrc(file.subarray(0, at + 12)), true);
+  return file;
+}
+
+async function applyPatch(patch, stock) {
+  require(patch.format === FORMAT, 'This patcher does not know the format of the patch.');
+  require(await sha256(stock) === patch.firmware.image_sha256, `This is not Waldorf’s firmware ${patch.firmware.version}.`);
+  const size = patch.image_bytes;
+  require(size >= stock.length && size <= IMAGE_LIMIT - IMAGE_BASE, 'The patch does not fit the Waldorf M.');
+  const image = new Uint8Array(size);
+  image.set(stock);
+  const put = (address, data) => {
+    const at = address - IMAGE_BASE;
+    require(at >= 0 && at + data.length <= size, 'The patch writes outside the image.');
+    image.set(data, at);
+  };
+  for (const write of patch.writes) put(write.address, fromBase64(write.data));
+  for (const copy of patch.copies) put(copy.to, stock.subarray(copy.from - IMAGE_BASE, copy.from - IMAGE_BASE + copy.bytes));
+  if (patch.result) require(await sha256(image) === patch.result.image_sha256, 'The new firmware failed its check.');
+  return image;
+}
+
+// `download` is M_FW_1_11.zip or the M_Host_Firmware.dfu in it. Returns the new M_Host_Firmware.dfu.
+async function patchDownload(download, patch) {
+  const file = download[0] === 0x50 && download[1] === 0x4b ? await unzipHost(download) : download;
+  return dfuFile(await applyPatch(patch, dfuImage(file)));
+}
+
+// Installs a firmware image over USB MIDI. PROTOCOL.md has the messages. A port has send(bytes), receive(ms), which
+// resolves to the next System Exclusive message or null, and now() in ms.
+
+const HEAD = [0xf0, 0x7d, 0x4d], EOX = 0xf7;
+const BLOCK = 0x01, BEGIN = 0x10, REPLY = 0x11, CRC_QUERY = 0x12, CRC_REPLY = 0x13, INSTALL = 0x14;
+const READY = 0, STORED = 1, VERIFIED = 2, OUT_OF_ORDER = 3, INSTALLING = 8;
+const ERRORS = {5: 'The M could not write its flash. Nothing was installed.',
+  6: 'The firmware arrived damaged. Nothing was installed. Try again.',
+  10: 'This M has no room for an update over USB. Install from the SD card.'};
+const BLOCK_BYTES = 256, LENGTH_DIGITS = 4, CRC_DIGITS = 5, BLOCK_DIGITS = 2;
+const REPLY_MS = 1500, TRIES = 5, RESTART_MS = 40000, POLL_MS = 1000;
+const NO_REPLY = 'The M does not answer. Check the ports. The first installation has to be from the SD card.';
+
+const digits = (value, count) => Array.from({length: count}, (_, i) => Math.floor(value / 2 ** (7 * (count - 1 - i))) & 0x7f);
+const number = bytes => bytes.reduce((sum, digit) => sum * 128 + digit, 0);
+const message = (command, ...body) => Uint8Array.from([...HEAD, command, ...body, EOX]);
+
+// Seven bytes in eight: their high bits, the first in bit 0, then the low seven bits of each.
+function pack(bytes) {
+  const out = [];
+  for (let i = 0; i < bytes.length; i += 7) {
+    const group = Array.from(bytes.subarray(i, i + 7));
+    out.push(group.reduce((high, byte, j) => high | byte >> 7 << j, 0), ...group.map(byte => byte & 0x7f));
+  }
+  return out;
+}
+
+// The arguments of the next message `command` within `ms`, or null.
+async function answer(port, command, ms) {
+  for (const end = port.now() + ms; port.now() < end;) {
+    const bytes = await port.receive(end - port.now());
+    if (bytes && [...HEAD, command].every((byte, i) => bytes[i] === byte)) return Array.from(bytes.slice(4, -1));
+  }
+  return null;
+}
+
+async function ask(port, bytes, tries = TRIES) {
+  for (; tries > 0; tries--) {
+    port.send(bytes);
+    const reply = await answer(port, REPLY, REPLY_MS);
+    if (reply) return {block: number(reply.slice(0, BLOCK_DIGITS)), status: reply[BLOCK_DIGITS]};
+  }
+  return null;
+}
+
+// `show` takes a text, `progress` a number from 0 to 1.
+async function install(port, firmware, show, progress) {
+  const image = new Uint8Array(Math.ceil(firmware.length / BLOCK_BYTES) * BLOCK_BYTES).fill(0xff);
+  image.set(firmware);
+  const crc = crc32(image), blocks = image.length / BLOCK_BYTES, length = digits(image.length, LENGTH_DIGITS);
+  const refuse = status => { throw new Error(ERRORS[status] ?? `The M refused the update (status ${status}).`); };
+
+  show('Sending. Leave the M on.');
+  const ready = await ask(port, message(BEGIN, ...length, ...digits(crc, CRC_DIGITS)), 2);
+  require(ready, NO_REPLY);
+  if (ready.status !== READY) refuse(ready.status);
+  for (let index = 1, verified = false; !verified;) {
+    const data = image.subarray((index - 1) * BLOCK_BYTES, index * BLOCK_BYTES);
+    const reply = await ask(port, message(BLOCK, ...digits(index, BLOCK_DIGITS), ...pack(data)));
+    require(reply, 'The M stopped answering. Nothing was installed. Try again.');
+    if (reply.status === OUT_OF_ORDER && reply.block >= 1 && reply.block <= blocks) {
+      index = reply.block;
+      continue;
+    }
+    if (reply.status !== STORED && reply.status !== VERIFIED) refuse(reply.status);
+    if (reply.block !== index) continue;
+    progress(index / blocks);
+    verified = reply.status === VERIFIED;
+    index++;
+  }
+
+  show('Installing. Leave the M on until it has restarted.');
+  port.send(message(INSTALL));
+  const started = await answer(port, REPLY, REPLY_MS);
+  if (started && started[BLOCK_DIGITS] !== INSTALLING) refuse(started[BLOCK_DIGITS]);
+  for (const end = port.now() + RESTART_MS; port.now() < end;) {
+    try {
+      port.send(message(CRC_QUERY, ...length));
+    } catch {
+      // The USB port is away while the M restarts.
+    }
+    const running = await answer(port, CRC_REPLY, POLL_MS);
+    if (!running) continue;
+    require(number(running.slice(LENGTH_DIGITS)) === crc, 'The M runs another firmware than the one sent. Install from the SD card.');
+    return;
+  }
+  throw new Error('The M has not answered since the installation. Switch it off and on, then look at the first line of its System page.');
+}
+
+// The page: choose Waldorf's download, get the new update file, and send it to an M that can take it over USB.
+
+const MAX_PICK_BYTES = 8000000;
+const element = id => document.querySelector(`#${id}`);
+const [firmware, status, download, next] = ['firmware', 'status', 'download', 'next'].map(element);
+const [usb, unsupported, connect, ports, output, input, send, progress, midiStatus] =
+  ['usb', 'usb-unsupported', 'connect', 'ports', 'midi-output', 'midi-input', 'send', 'progress', 'midi-status'].map(element);
+const patch = JSON.parse(element('firmware-data').textContent);
+let file = null, url, access = null, installing = false;
+
+function show(place, text, error = false) {
+  place.textContent = text;
+  place.dataset.error = String(error);
+}
+const reason = error => error instanceof Error ? error.message : 'Something went wrong. Try again.';
+
+function enable() {
+  send.disabled = installing || !file || !output.value || !input.value;
+  for (const control of [firmware, output, input]) control.disabled = installing;
+}
+
+firmware.addEventListener('change', async () => {
+  const picked = firmware.files[0];
+  if (!picked) return;
+  firmware.disabled = true;
+  download.hidden = next.hidden = true;
+  file = null;
+  if (url) URL.revokeObjectURL(url);
+  show(status, 'Preparing…');
+  try {
+    if (!globalThis.crypto?.subtle || !globalThis.DecompressionStream) {
+      throw new Error('Use a current browser, or open the hosted page over HTTPS.');
+    }
+    if (picked.size > MAX_PICK_BYTES) throw new Error('Choose M_FW_1_11.zip from Waldorf.');
+    file = await patchDownload(new Uint8Array(await picked.arrayBuffer()), patch);
+    url = URL.createObjectURL(new Blob([file], {type: 'application/octet-stream'}));
+    download.href = url;
+    download.hidden = next.hidden = false;
+    download.click();
+    show(status, 'Your firmware file is ready.');
+  } catch (error) {
+    show(status, reason(error), true);
+  } finally {
+    firmware.value = '';
+    enable();
+  }
+});
+
+// A port of update.mjs on a pair of Web MIDI ports.
+async function openPort() {
+  const to = access.outputs.get(output.value), from = access.inputs.get(input.value);
+  if (!to || !from) throw new Error('The MIDI port is gone. Choose it again.');
+  await Promise.all([to.open(), from.open()]);
+  const queue = [];
+  let wake = () => {};
+  const received = event => {
+    if (event.data[0] !== 0xf0) return;
+    queue.push(event.data);
+    wake();
+  };
+  from.addEventListener('midimessage', received);
+  return {
+    send: bytes => to.send(bytes),
+    now: () => performance.now(),
+    async receive(ms) {
+      if (!queue.length) {
+        await new Promise(resolve => {
+          const timer = setTimeout(resolve, Math.max(ms, 0));
+          wake = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+        });
+        wake = () => {};
+      }
+      return queue.shift() ?? null;
+    },
+    close: () => from.removeEventListener('midimessage', received),
+  };
+}
+
+function list(select, available) {
+  const chosen = select.value, options = [...available.values()].filter(port => port.state === 'connected');
+  select.replaceChildren(new Option('Choose…', ''), ...options.map(port => new Option(port.name, port.id)));
+  if (options.some(port => port.id === chosen)) select.value = chosen;
+  else if (options.length === 1) select.value = options[0].id;
+}
+
+connect.addEventListener('click', async () => {
+  try {
+    access = await navigator.requestMIDIAccess({sysex: true});
+  } catch {
+    return show(midiStatus, 'The browser did not allow MIDI with System Exclusive messages for this page.', true);
+  }
+  const refresh = () => {
+    if (installing) return;
+    list(output, access.outputs);
+    list(input, access.inputs);
+    enable();
+  };
+  access.addEventListener('statechange', refresh);
+  connect.hidden = true;
+  ports.hidden = false;
+  show(midiStatus, '');
+  refresh();
+});
+
+// The input with the name of the chosen output.
+output.addEventListener('change', () => {
+  const name = output.selectedOptions[0]?.text;
+  const same = [...input.options].find(option => option.value && option.text === name);
+  if (same && !input.value) input.value = same.value;
+  enable();
+});
+input.addEventListener('change', enable);
+
+send.addEventListener('click', async () => {
+  installing = true;
+  enable();
+  progress.value = 0;
+  progress.hidden = false;
+  let port;
+  try {
+    port = await openPort();
+    await install(port, dfuImage(file), text => show(midiStatus, text), done => { progress.value = done; });
+    show(midiStatus, 'Done. The M runs the new firmware.');
+  } catch (error) {
+    show(midiStatus, reason(error), true);
+  } finally {
+    port?.close();
+    progress.hidden = true;
+    installing = false;
+    enable();
+  }
+});
+
+addEventListener('beforeunload', event => {
+  if (installing) event.preventDefault();
+});
+if (!navigator.requestMIDIAccess) {
+  usb.hidden = true;
+  unsupported.hidden = false;
+}
+
+</script>
+</body>
+</html>

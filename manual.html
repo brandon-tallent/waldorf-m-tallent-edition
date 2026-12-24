@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="New features guide for the Tallent Edition, an unofficial firmware extension for the Waldorf M.">
+<meta name="theme-color" content="#fafaf8">
+<title>Waldorf M Tallent Edition: New Features Guide</title>
+<style>
+:root { color-scheme:light; --paper:#fafaf8; --ink:#202523; --muted:#535d57; --line:#d4d9d4; --accent:#1d5a7a; --tip:#8a5a00; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:1.5rem; }
+body { margin:0; background:var(--paper); color:var(--ink); font:1.125rem/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.layout { max-width:40rem; margin:0 auto; padding:clamp(2rem,8vw,5rem) 1.25rem 4rem; }
+a { color:var(--accent); text-underline-offset:.2em; }
+a:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+p, ol, ul, dl, table { margin:0 0 1.25rem; }
+
+header .kind { margin:0 0 .75rem; color:var(--muted); font-weight:600; }
+h1 { font-size:clamp(2rem,6vw,2.75rem); line-height:1.12; letter-spacing:-.035em; font-weight:650; margin:0 0 1.5rem; }
+header .about { color:var(--muted); }
+
+nav { margin:2.5rem 0 0; padding:1.5rem 0; border-block:1px solid var(--line); font-size:1rem; }
+nav h2 { margin:0 0 .75rem; font-size:.875rem; font-weight:600; color:var(--muted); }
+nav ol { margin:0; padding:0; list-style:none; }
+nav li { margin:0; padding:0; }
+nav > ol > li { margin-bottom:.75rem; }
+nav > ol > li:last-child { margin-bottom:0; }
+nav a { display:block; padding:.15rem 0; color:var(--ink); font-weight:600; text-decoration:none; }
+nav ol ol a { color:var(--muted); font-weight:400; }
+nav a:hover { color:var(--accent); text-decoration:underline; }
+
+main h2 { margin:4.5rem 0 1.25rem; padding-top:2rem; border-top:1px solid var(--line); font-size:1.875rem; line-height:1.2; letter-spacing:-.025em; font-weight:650; }
+main > h2:first-child { margin-top:3rem; padding-top:0; border-top:0; }
+h3 { margin:3rem 0 .9rem; font-size:1.375rem; line-height:1.3; letter-spacing:-.015em; font-weight:650; }
+h4 { margin:2.25rem 0 .6rem; font-size:1.125rem; line-height:1.4; font-weight:650; }
+h3 + h4 { margin-top:1.25rem; }
+li { margin-bottom:.5rem; padding-left:.25rem; }
+ol, ul { padding-left:1.4rem; }
+li::marker { color:var(--muted); }
+b { font-weight:650; }
+
+/* A panel button or knob, and a line of text as the display shows it. */
+kbd { font:inherit; font-size:.9em; font-weight:600; padding:.08em .4em .1em; background:#fff; border:1px solid #c3cac4; border-bottom-width:2px; border-radius:.3rem; white-space:nowrap; }
+samp { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em; overflow-wrap:anywhere; }
+
+figure { margin:1.75rem 0; }
+figure img { display:block; width:100%; max-width:30rem; height:auto; image-rendering:pixelated; border-radius:.3rem; }
+figcaption { margin-top:.5rem; color:var(--muted); font-size:.875rem; }
+
+/* Fields and features: a name and what it does. */
+dl > div { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:0 1.25rem; padding:.8rem 0; border-bottom:1px solid var(--line); }
+dl > div:first-child { border-top:1px solid var(--line); }
+dl.wide > div { grid-template-columns:11.5rem minmax(0,1fr); }
+dt { font-weight:650; }
+dd { margin:0; }
+dd > :last-child { margin-bottom:0; }
+dd ul { margin-top:.6rem; }
+
+.note { margin:1.75rem 0; padding:.1rem 0 .1rem 1.1rem; border-left:3px solid var(--accent); }
+.note b:first-child { display:block; margin-bottom:.15rem; color:var(--accent); font-size:.875rem; }
+.note.tip { border-color:var(--tip); }
+.note.tip b:first-child { color:var(--tip); }
+
+table { width:100%; border-collapse:collapse; text-align:left; }
+th, td { padding:.7rem 1.25rem .7rem 0; border-bottom:1px solid var(--line); vertical-align:top; }
+tr:first-child > * { border-top:1px solid var(--line); }
+th { width:11.5rem; font-weight:650; }
+td { padding-right:0; }
+thead th { width:auto; color:var(--muted); font-size:.875rem; font-weight:600; }
+table.cols td:not(:last-child), table.cols th:not(:last-child) { padding-right:1.25rem; }
+table.cols th { width:auto; }
+
+footer { margin-top:4.5rem; padding-top:1.5rem; border-top:1px solid var(--line); color:var(--muted); font-size:.875rem; }
+footer p { margin-bottom:.6rem; }
+.address { overflow-wrap:anywhere; }
+
+@media (max-width:36rem) {
+  dl > div, dl.wide > div { display:block; }
+  dt { margin-bottom:.2rem; }
+  th { width:40%; }
+}
+@media (min-width:68rem) {
+  .layout { display:grid; grid-template-columns:13rem minmax(0,40rem); grid-template-areas:"nav header" "nav main" "nav footer"; gap:0 4.5rem; justify-content:center; max-width:none; }
+  header { grid-area:header; }
+  main { grid-area:main; }
+  main > h2:first-child { margin-top:3.5rem; padding-top:2rem; border-top:1px solid var(--line); }
+  footer { grid-area:footer; }
+  nav { grid-area:nav; position:sticky; top:1.5rem; align-self:start; max-height:calc(100vh - 1.5rem); overflow-y:auto; margin:0; padding:.35rem 0 2rem; border:0; font-size:.9375rem; }
+}
+@media print {
+  html { font-size:9.4pt; }
+  body { background:none; }
+  .layout { display:block; max-width:none; padding:0; }
+  nav { display:none; }
+  main h2 { break-before:page; margin-top:0; border-top:0; padding-top:0; }
+  main > h2:first-child { break-before:auto; margin-top:2rem; padding-top:0; border-top:0; }
+  h3, h4 { break-after:avoid; }
+  figure, .note, dl > div, tr, li { break-inside:avoid; }
+  a { color:inherit; text-decoration:none; }
+  kbd { background:none; }
+  @page { margin:18mm 20mm; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<header>
+<p class="kind">New Features Guide</p>
+<h1>Waldorf M<br>Tallent Edition</h1>
+<p>This guide covers what the Tallent Edition adds to firmware 1.11 of the Waldorf M, and where the M now works
+differently. The last part lists the <a href="#fixed">faults of 1.11 that are fixed</a>. For everything else, Waldorf’s
+manual applies.</p>
+<p class="about">An unofficial firmware, not affiliated with or endorsed by Waldorf Music.
+<a href="https://brandon-tallent.github.io/waldorf-m-tallent-edition/">Install it here</a>.</p>
+</header>
+
+<nav aria-labelledby="contents">
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#start">Version and settings</a></li>
+<li><a href="#panel">Panel</a>
+<ol><li><a href="#knobs">Knob modes</a></li><li><a href="#shift">Shift shortcuts</a></li><li><a href="#gray">Gray parameters</a></li><li><a href="#standby">Standby</a></li></ol></li>
+<li><a href="#multi">Multi mode</a></li>
+<li><a href="#midi">MIDI</a>
+<ol><li><a href="#clock">Clock</a></li><li><a href="#sends">What the panel sends</a></li><li><a href="#nrpn">NRPN</a></li><li><a href="#mpe">MPE</a></li><li><a href="#editors">Editors</a></li></ol></li>
+<li><a href="#tuning">Tuning tables</a></li>
+<li><a href="#update">Updating over USB</a></li>
+<li><a href="#back">Going back to 1.11</a></li>
+<li><a href="#fixed">Fixed since 1.11</a>
+<ol><li><a href="#fixed-midi">MIDI</a></li><li><a href="#fixed-sounds">Sounds and parts</a></li><li><a href="#fixed-panel">Panel and display</a></li><li><a href="#fixed-files">Files</a></li></ol></li>
+</ol>
+</nav>
+
+<main>
+<h2 id="start">Version and settings</h2>
+<p>Press the <kbd>Sound/System</kbd> encoder. The first line of the System pages shows the version, for example
+<samp>1.11-Tallent-1.0.0</samp>: Tallent Edition 1.0.0 for Waldorf’s firmware 1.11.</p>
+<p>The new settings are on page <b>S4 MPE/Panel</b>. Choose a setting with display dial 1 and change it with dial 2.
+Press <kbd>Store</kbd> to keep the settings for the next time you switch the M on.</p>
+<figure><img src="data:image/png;base64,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" width="320" height="240" alt=""><figcaption>Page S4 with the settings for the knobs and for standby</figcaption></figure>
+
+<h2 id="panel">Panel</h2>
+<h3 id="knobs">Knob modes</h3>
+<p>After you load a sound, the knobs with end stops no longer stand where the sound’s values are. <b>Knobs in Single</b> and
+<b>Knobs in Multi</b> set what happens when you turn one.</p>
+<dl>
+<div><dt>Jump</dt><dd>The value jumps to the position of the knob, as in firmware 1.11.</dd></div>
+<div><dt>Pickup</dt><dd>The value stays until the knob passes it. From there it follows the knob.</dd></div>
+<div><dt>Scale</dt><dd>The value moves at once, in the direction you turn. It moves faster or slower than the knob, so that both reach the end together.</dd></div>
+</dl>
+<p>Until knob and value meet, the bar at the top shows the value, and a white mark shows the position of the knob. Loading
+a sound, choosing another part or changing the value in another way starts again. Master Volume always jumps.</p>
+<figure><img src="data:image/png;base64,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" width="320" height="240" alt=""><figcaption>Pickup: Cutoff stays at 87 until the knob, the white mark, gets there</figcaption></figure>
+
+<h3 id="shift">Shift shortcuts</h3>
+<dl class="wide">
+<div><dt><kbd>Shift</kbd> + <kbd>Sound/System</kbd></dt><dd>Goes on to the next section when it reaches the last page of one. You can walk through all pages of a sound without the mode buttons.</dd></div>
+<div><dt><kbd>Shift</kbd> + display dial</dt><dd>On a modulation source, goes to the next group of sources: wheel and bend, LFOs, envelopes, MIDI controllers, assignable controllers, keyboard and so on.</dd></div>
+</dl>
+
+<h3 id="gray">Gray parameters</h3>
+<p>A parameter that has no effect with the current settings is gray, and its dial does nothing. For example, Travel is gray
+in the Classic oscillator mode, and the digital filter is gray while it is off.</p>
+<figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAIAAAD+Tyo8AAAKtElEQVR42u3dXZKsNhaF0ZpOv9kRHkXPww8Oz+JGza9ncHso145uRzmdgHQkJJDE2nEeqkgScdh86AdBfnwQERERERERERERERERERERERERERERERERERERERERERERERERERER0QP1+e1TCDFpuIIREREREREREREREREREa2tf/3nx2ucXO3GQut27K2IVjlGNtLkSHYy6IJTDnrtXT86sm3P7+aFntmrNQBuvv8Anone9GkXXO2uQptfVjod237ncVuDADwZwNmFwdVuKfT1TB0K4CvP47YGAXjW6nd3eXC1uwrdVjsABvBzq9/tR8HVRii0K8Bv9Xy8335Bx7voi8Ghh3gTqXQwEsB9Ad6tDFvVV10LvQDgLG+DAxxPId55KT0gU4yTz90BzrJUbUPXQq8BOH4Ju3EQ60wKFaMP2a1NNMA2McC7LZzgaiMUek0TOl7iXbeRrhw+bLUanQI4UQEGVxuh0CcDnMU43mBuuFpRK50qAT5q5BStNkKhAE4wHE+tOcDXJP5QgLM2lI523FgogLM9TwAvCHBRQ7cVwD0KBXAFSwBeZxAr3ZptCHCnQgEMYDXwZDOxFgO49zUxOLnNINbElfD5OwFNSOgBzJIAf4x9fwjAl1bC5+/Fxx8SbFjopADHe/4NAW515NsWSmfP2obPA5c+pt/qIeSuzwOfnGAYn1M5go83HhA66/3J1T5KHoWd6I0c/c7X5q8QaHJIs48fFDVJPMxARERERERERERERERERERERAvq89unEGLScAUjIiIaQYn592KW4O9j/f3fzwv9+l3MG1mAHaKF/WUwgAWABYAFgAWART3APzZKfJT+9Oij1z1r+1F6DwHM30cA/PblryWJg1X0UWKDJz+K7A+A+QtgBgOYvwBmMID5C2AGAxjApwxODzwweHaA+TvxKPTrka1wsS4eO954/Sg0fxevges863cZdoVuWwPzd2WA05dhBs8OMH8BzGAA83f+QSwGrz2Ixd8VAK4Y/7hyAJPB/PUwg/AwgwCwALAAsACwADCAHSUACwALAAsAi+63kXaH9etuGLSd9XrBBm+8gVGXUcVtJP4u42/U4Fa39c4fguYT68/ck+xk8/UA83dSfxkMYP4CmMEA5i+AGQxg/k4GcN00+kEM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" width="320" height="240" alt=""><figcaption>Classic mode does not use Travel</figcaption></figure>
+
+<h3 id="standby">Standby</h3>
+<p><b>Standby</b> on page S4 switches the display and the LEDs off after 1 to 120 minutes without a touch of the panel.
+The M keeps playing. The first press or turn only switches the lights on again.</p>
+
+<h2 id="multi">Multi mode</h2>
+<ul>
+<li>With the voice expansion, a part can use up to 16 voices.</li>
+<li>Each part with a mono play mode keeps its own held notes and its own sustain pedal.</li>
+<li>Bank Select and Program Change load the sound for every part on the MIDI channel, also while the Multi page is
+open.</li>
+<li>A part with <b>Lock VCF</b> on keeps its filter in step with the others, Envelope Amount, Velocity and Keytrack included.</li>
+</ul>
+
+<h2 id="midi">MIDI</h2>
+<h3 id="clock">Clock</h3>
+<p>With MIDI Clock Mode at Auto, the arpeggiator follows the clock that comes in. The M goes back to its
+own tempo 0.3 seconds after the last clock. With Int it ignores the clock of other devices.</p>
+<p>A Global LFO with MIDISYNC on follows the clock in use, with the arpeggiator on or off.</p>
+<p>The ARP page shows the tempo in use at the lower right. The <samp>BPM</samp> value belongs to the sound and sets the
+tempo of the internal clock.</p>
+
+<h3 id="sends">What the panel sends</h3>
+<p><b>Controls Send</b> on page S2 selects the outputs. These changes now go out too:</p>
+<ul>
+<li>parameters that have no controller, as System Exclusive messages</li>
+<li>a sound you load, as Bank Select (controller 32) and Program Change</li>
+<li>the settings of a part</li>
+</ul>
+
+<h3 id="nrpn">NRPN</h3>
+<p>NRPN reaches every sound parameter. The number is the parameter number in Waldorf’s System Exclusive specification. The
+<a href="https://github.com/brandon-tallent/waldorf-m-tallent-edition/blob/main/PROTOCOL.md#nrpn">protocol page</a> has
+the details.</p>
+
+<h3 id="mpe">MPE</h3>
+<p>The arpeggiator plays the notes of an MPE keyboard. A note starts with the pitch bend, slide
+and pressure its channel already has.</p>
+
+<h3 id="editors">Editors</h3>
+<p>An editor can read and set the sound and the settings of each part of a Multi without storing them, and it can send
+Transitions over USB. The
+<a href="https://github.com/brandon-tallent/waldorf-m-tallent-edition/blob/main/PROTOCOL.md">protocol page</a> describes
+the messages.</p>
+
+<h2 id="tuning">Tuning tables</h2>
+<p>Tuning files are in the <samp>TTABLES</samp> folder of the SD card. The M does not create this folder: make it on a
+computer before you save a table. A tuning table plays as soon as you load it. In a tuning file, each line has a note number and a frequency in Hz, such as
+<samp>69 440.5</samp>. The part behind the point is a decimal fraction. A line that does not start with a number is a
+comment.</p>
+
+<h2 id="update">Updating over USB</h2>
+<p>The first installation is from the SD card. After that, the installer page sends later versions over USB. The display
+shows <samp>Firmware Update</samp> and the amount received. The M checks the whole file, installs it and restarts.</p>
+
+<h2 id="back">Going back to 1.11</h2>
+<p>Install <samp>M_Host_Firmware.dfu</samp> from Waldorf’s zip file from the SD card. Your sounds, Multis and settings
+stay.</p>
+
+<h2 id="fixed">Fixed since 1.11</h2>
+<p>These faults of Waldorf’s firmware 1.11 are gone in the Tallent Edition.</p>
+<h3 id="fixed-midi">MIDI</h3>
+<ul>
+<li>MIDI Clock Mode Auto follows the incoming clock. In 1.11 the arpeggiator ran
+at double speed, on a tempo cut to whole BPM.</li>
+<li>With MIDI Clock Mode Int the arpeggiator ignores the clock of other devices.
+1.11 played on both clocks, too fast and uneven.</li>
+<li>A change of MIDI Clock Mode from Ext to Int or Auto keeps time. In 1.11 the
+clock first ran through all the ticks of the time spent in Ext, and the
+arpeggiator played a burst of notes.</li>
+<li>A received clock is timed to the microsecond. Some were 1 ms off.</li>
+<li>The arpeggiator goes back to its own tempo when an external clock ends. In
+1.11 it kept the last tempo of the clock.</li>
+<li>Notes right behind a program change or a SysEx message play with the new
+sound. 1.11 played them first, and the load cut them off.</li>
+<li>Bank Select in Multi mode loads the sound the part is set to, not the one
+after it. The other parts of the Multi get their program changes too, also
+while the Multi page is open.</li>
+<li>SysEx messages sent without pauses no longer overwrite each other, and a
+SysEx message without its end no longer silences DIN MIDI.</li>
+<li>Up to 512 messages received while a sound is stored are kept. 1.11 kept 64, so
+notes went missing or hung.</li>
+<li>Reading a sound over SysEx no longer stops MIDI for half a second.</li>
+<li>A Multi dump goes out on DIN once instead of twice.</li>
+<li>A change of Single and Multi mode over SysEx takes effect before the messages
+behind it.</li>
+<li>A Transition switched on or changed over SysEx plays at once.</li>
+<li>Every Global parameter can be read and set over SysEx, limited to its range
+and at once.</li>
+</ul>
+<h3 id="fixed-sounds">Sounds and parts</h3>
+<ul>
+<li>Each part with a mono play mode has its own held notes and pedal. In a Multi
+they were shared, so parts droned or missed notes.</li>
+<li>A mono part returns to a held note with the velocity of that note.</li>
+<li>A change of the play mode ends the notes of the part. They droned before.</li>
+<li>All Notes Off reaches the mono play modes. It did nothing there.</li>
+<li>A part without voices stays silent. It played on the voices of other parts.</li>
+<li>Lock VCF gives the other parts the right Env Amount, Env Velocity and
+Keytrack. All three were 64 too low.</li>
+<li>Parts with Lock VCF keep the filter of their own sounds when a Multi loads.
+They got that of the last sound.</li>
+<li>The clock sync of the Global LFO works with the arpeggiator off, and a sound
+without sync runs at its own rate. In 1.11 the setting only took effect on
+the beats of a running clock.</li>
+<li>A recalled sound brings its arpeggiator and LFO sync settings. Those of the
+sound before stayed on.</li>
+<li>Sounds loaded one right after another arrive complete. The DSPs lost
+parameters and wavetables of the second one.</li>
+<li>User wavetables arrive complete. A lost sample shifted all waves of the
+oscillator until the next restart.</li>
+<li>A change of Voices, Enable or Aux in a Multi no longer swallows the notes of
+the next tenth of a second.</li>
+<li>A sound with the Modern engine is ready 0.15 s after you choose it instead of
+0.4 s.</li>
+<li>Pan R63 is all the way to the right. The left output kept 1.6 % of the sound.</li>
+<li>Single mode plays the whole keyboard and the Global velocity curve after a
+split Multi.</li>
+<li>The arpeggiator plays the notes of an MPE keyboard, and an MPE note starts
+with the bend, slide and pressure its channel already has.</li>
+<li>An arpeggiator that is off no longer stops a sequencer, and no longer takes
+the keys while the clock stands.</li>
+<li>No voice stays busy or hangs after a Recall, an engine change or a change of
+the Multi.</li>
+<li>Parts of a Multi with different user wavetables each play their own. All of
+them played those of the last part.</li>
+<li>The parts of an erased arrangement take pitch bend, controllers and program
+changes.</li>
+</ul>
+<h3 id="fixed-panel">Panel and display</h3>
+<ul>
+<li>The display changes without flicker, and no change is lost: names and values
+edited over MIDI show at once.</li>
+<li>The Sound encoder takes every step of a fast turn and loads only the last
+sound of it. No encoder loses a step while a sound loads.</li>
+<li>The page after power-on shows the values of the sound. In 1.11 it showed
+those of an empty sound until you opened it again.</li>
+<li>The ARP page no longer flickers with the beat. A dot beside the tempo blinks
+instead.</li>
+<li>With MIDI Clock Mode Auto the ARP page names the clock in use: AUTO (INT) or
+AUTO (EXT).</li>
+<li>The ARP page shows the tempo of an external clock as a steady number. 1.11
+showed it only after a Start, and the number jumped.</li>
+<li>In Multi mode the sound name no longer prints over the parameter readout.</li>
+<li>The ARP button blinks on the beat after a Stop and a Start. It kept the count
+from before the Stop.</li>
+<li>The BPM value of the ARP page starts at 40, the lowest tempo the arpeggiator
+plays. It went down to 30.</li>
+<li>The LFO LEDs run in every range and symmetry and go fully dark. They froze in
+some settings.</li>
+<li>A character set past the end of a name stays. 1.11 lost it.</li>
+<li>The slot number and the name of a sound have a gap between them. "00.001" and
+"1st Pad" read as one number before.</li>
+<li>The value bar opens on a clear background. Pixels of the sound name stayed
+above it.</li>
+<li>A Multi map names the parts that are off every time it opens.</li>
+<li>The first voice sounds when a VCF Tune page opens. The page was silent until
+you chose another voice.</li>
+</ul>
+<h3 id="fixed-files">Files</h3>
+<ul>
+<li>Tuning files read fractions as decimals: 440.5 is 440.5 Hz. A tuning table
+plays as soon as it is loaded.</li>
+<li>Storing makes the bank file when the internal flash has none, as after a
+Format. 1.11 lost the sound.</li>
+</ul>
+</main>
+
+<footer>
+<p><a href="https://github.com/brandon-tallent/waldorf-m-tallent-edition/blob/main/CHANGELOG.md">All changes</a> ·
+<a href="https://github.com/brandon-tallent/waldorf-m-tallent-edition">Source</a></p>
+</footer>
+</div>
+</body>
+</html>

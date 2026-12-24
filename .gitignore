@@ -1,0 +1,12 @@
+/build/
+/dist/
+/vendor/
+__pycache__/
+*.pyc
+.DS_Store
+# Waldorf's firmware and anything patched from it never belong in this repo.
+*.bin
+*.zip
+*.wav
+*.dfu
+*.pdf
