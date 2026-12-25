@@ -17,6 +17,8 @@ void main_view_marks_clear(MainView *view) LABEL(main_view_marks_clear);
 /* ---- the sound view (sound_view.cpp) ---- */
 /* Sees every event of the sound view first; true when it is done. */
 bool sound_view_event(SoundView *view, int code, int value, int type) LABEL(sound_view_event);
+/* Another step of this encoder is in the event queue. */
+bool encoder_waits(unsigned code);
 /* part_assign_sound for MIDI Bank Select in Multi mode: `link` is the sound of the part, which counts from
    1; 1.11 passed it as a card slot, which counts from 0. */
 void part_assign_linked(void *view, int bank, int link, int part) LABEL(part_assign_linked);

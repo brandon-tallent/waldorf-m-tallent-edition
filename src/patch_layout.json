@@ -2,6 +2,10 @@
  "firmware": {"version": "1.11", "image_bytes": 228744, "image_sha256": "ae30a83071a593211d5ab63467063036926d77137e1b5b03c8ab3638874c3533"},
  "sites": [
   {"kind": "call", "address": "0x08009566", "hook": "features_init", "bytes": 4, "keep": ["r0", "r1", "r2", "r3", "ip"]},
+  {"kind": "word", "address": "0x0800a510", "bytes": 4, "value": "str_store_sound"},
+  {"kind": "word", "address": "0x0800a514", "bytes": 4, "value": "str_replace_arrangement"},
+  {"kind": "word", "address": "0x0800a518", "bytes": 4, "value": "str_replace_sound"},
+  {"kind": "word", "address": "0x0800a51c", "bytes": 4, "value": "str_store_arrangement"},
   {"kind": "filter", "address": "0x0800bfe4", "bytes": 4, "hook": "section_page_event"},
   {"kind": "filter", "address": "0x0800c4c8", "bytes": 4, "hook": "multi_page_event"},
   {"kind": "call", "address": "0x0800c55e", "hook": "part_set_field_out", "bytes": 4, "keep": []},
@@ -14,6 +18,9 @@
   {"kind": "filter", "address": "0x0800ebd8", "bytes": 4, "hook": "sound_view_event"},
   {"kind": "call", "address": "0x0800f04c", "hook": "part_assign_linked", "bytes": 4, "keep": []},
   {"kind": "call", "address": "0x0800f26e", "hook": "part_assign_sound_out", "bytes": 4, "keep": []},
+  {"kind": "filter", "address": "0x0800f574", "bytes": 4, "hook": "store_page_event"},
+  {"kind": "insert", "address": "0x0800f63a", "bytes": 4, "hook": "store_page_stored", "args": ["r5", "r0"], "skip": null},
+  {"kind": "insert", "address": "0x0800f706", "bytes": 4, "hook": "store_page_stored", "args": ["r5", "r0"], "skip": null},
   {"kind": "jump", "address": "0x0801001e", "hook": "value_bar_draw", "bytes": 4, "keep": []},
   {"kind": "jump", "address": "0x0801003a", "hook": "value_bar_draw", "bytes": 4, "keep": []},
   {"kind": "jump", "address": "0x08010040", "hook": "micros_since_boot", "keep": [], "bytes": 4},
@@ -343,6 +350,7 @@
   "str_sysex_utility": "0x0803b918",
   "str_tests_aborted": "0x0803a89c",
   "str_tests_passed": "0x0803a8ac",
+  "store_page_show_slot": "0x0800f448",
   "str_ttables_tuningn_txt": "0x0803a23c",
   "strlen": "0x080081b4",
   "strncmp": "0x08036532",
@@ -375,5 +383,5 @@
   "widget_scale_value": "0x0800fe40",
   "wtslot_send_to_dsp": "0x08020d3c"
  },
- "functions": ["File_close", "File_ctor", "File_dtor", "File_open", "File_read", "File_seek_set", "File_write", "_ZN3mcu12USB_Endpoint7receiveEPhi", "_ZN3mcu13Timer_Channel10setCompareEm", "_ZN3mcu20UART_Transmitter_INT8transmitEPhi", "_ZN3mcu3RCC13getSYSCLKFreqEv", "__aeabi_uldivmod", "arp_process_message", "arr_done", "clock_header_text_build", "crc32_update", "delay_ms", "delay_us64", "dsp_link_send", "dsp_pin_a_write", "dsp_send_global_lfo_sync", "dsp_send_global_param", "dsp_send_sound_param_float", "dsp_send_sound_param_int", "f_open", "f_read", "f_sync", "f_write", "fs_create_default_sound_bank", "fs_multibank_create_default", "global_param_get", "global_param_set", "globals_save_with_progress", "lcd_draw_line", "lcd_fill_circle", "lcd_set_window", "lcd_text_din16", "lcd_write_bytes", "list_page_mark_row", "main_loop_arp_out", "main_view_update_exit", "memcpy", "memmove", "memset", "midi_event_queue_and_flush", "midi_in_and_panel_poll", "midi_realtime_handler", "midi_rx_clock_byte", "midi_rx_next_byte", "panel_draw_frame", "panel_led_set_level", "param_readout_update", "param_type_range", "part_assign_sound", "part_get_field", "part_set_field", "part_title_set", "popup_show", "progress_bar_draw", "progress_dialog_open", "pset_clamp_max", "pvPortMalloc", "sd_write_m_log", "snprintf", "sound_clear", "sound_copy_name", "sound_param_apply_arp_lfo", "sound_set_param_clamped", "sound_slot_read", "sound_slot_write", "sound_view_handle_event", "sound_view_refresh_titles", "sound_view_select_page", "sound_view_show_sound_name", "strlen", "strncmp", "strncpy", "sysex_dispatch", "sysex_req_arr_done", "syspage_s4_mpe", "system_page_row_set", "system_settings_event_default", "task_create", "transition_send_to_dsp", "tuning_note_send_to_dsp", "ui_dispatch_event", "ui_set_text", "usb_midi_send_short", "usb_midi_send_sysex", "vPortFree", "vTaskDelay", "widget_clear", "widget_draw", "widget_scale_value", "wtslot_send_to_dsp"]
+ "functions": ["File_close", "File_ctor", "File_dtor", "File_open", "File_read", "File_seek_set", "File_write", "_ZN3mcu12USB_Endpoint7receiveEPhi", "_ZN3mcu13Timer_Channel10setCompareEm", "_ZN3mcu20UART_Transmitter_INT8transmitEPhi", "_ZN3mcu3RCC13getSYSCLKFreqEv", "__aeabi_uldivmod", "arp_process_message", "arr_done", "clock_header_text_build", "crc32_update", "delay_ms", "delay_us64", "dsp_link_send", "dsp_pin_a_write", "dsp_send_global_lfo_sync", "dsp_send_global_param", "dsp_send_sound_param_float", "dsp_send_sound_param_int", "f_open", "f_read", "f_sync", "f_write", "fs_create_default_sound_bank", "fs_multibank_create_default", "global_param_get", "global_param_set", "globals_save_with_progress", "lcd_draw_line", "lcd_fill_circle", "lcd_set_window", "lcd_text_din16", "lcd_write_bytes", "list_page_mark_row", "main_loop_arp_out", "main_view_update_exit", "memcpy", "memmove", "memset", "midi_event_queue_and_flush", "midi_in_and_panel_poll", "midi_realtime_handler", "midi_rx_clock_byte", "midi_rx_next_byte", "panel_draw_frame", "panel_led_set_level", "param_readout_update", "param_type_range", "part_assign_sound", "part_get_field", "part_set_field", "part_title_set", "popup_show", "progress_bar_draw", "progress_dialog_open", "pset_clamp_max", "pvPortMalloc", "sd_write_m_log", "snprintf", "sound_clear", "sound_copy_name", "sound_param_apply_arp_lfo", "sound_set_param_clamped", "sound_slot_read", "sound_slot_write", "sound_view_handle_event", "sound_view_refresh_titles", "sound_view_select_page", "sound_view_show_sound_name", "store_page_show_slot", "strlen", "strncmp", "strncpy", "sysex_dispatch", "sysex_req_arr_done", "syspage_s4_mpe", "system_page_row_set", "system_settings_event_default", "task_create", "transition_send_to_dsp", "tuning_note_send_to_dsp", "ui_dispatch_event", "ui_set_text", "usb_midi_send_short", "usb_midi_send_sysex", "vPortFree", "vTaskDelay", "widget_clear", "widget_draw", "widget_scale_value", "wtslot_send_to_dsp"]
 }
