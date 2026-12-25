@@ -11,6 +11,8 @@ the version.
   notes then.
 - A file transfer that starts again with a wrong request no longer crashes the
   M. The last block of a file can be sent again when its reply got lost.
+- An engine or Glide edit over MIDI reaches the part it names, not the one
+  selected on the panel, and works on every page.
 
 ## 1.0.0 — 2026-12-23
 
