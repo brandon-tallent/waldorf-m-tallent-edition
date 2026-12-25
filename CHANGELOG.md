@@ -6,6 +6,9 @@ the version.
 
 ## Unreleased
 
+- The LED of the Single/Multi encoder fades slowly in Multi mode. In Single mode
+  it is on with MPE and off without. In 1.11 it blinked all the time with MPE.
+
 ## 1.0.0 — 2026-12-23
 
 First public release of the Waldorf M Tallent Edition, for units with firmware

@@ -21,6 +21,7 @@ struct PanelLedRecord {
 	uint32_t expiry;
 };
 
+constexpr uint32_t LED_MODE = 20;	/* the Single/Multi encoder */
 constexpr uint32_t LED_LFO1 = 25;	/* these two are PWM outputs, not in the scan */
 constexpr uint32_t LED_LFO2 = 26;
 extern PanelLedRecord button_led[PANEL_LED_COUNT];	/* one record per button LED */
