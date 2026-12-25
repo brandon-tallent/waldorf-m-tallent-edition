@@ -121,9 +121,7 @@ static void file_begin(const uint8_t *b, unsigned length)
 {
 	uint32_t size = update_digits(b + U_ARGS, LENGTH_DIGITS);
 
-	if (incoming)		/* the last transfer broke off */
-		incoming->close();
-	file_free();
+	update_cancel(&file_target);		/* the last transfer broke off */
 	if (length <= NAME_AT || size == 0 || size % UPDATE_BLOCK_BYTES != 0 || size > FILE_MAX_BYTES ||
 	    !file_name_read(b, NAME_AT, length, incoming_name)) {
 		update_reply(0, UPDATE_BAD_LENGTH);

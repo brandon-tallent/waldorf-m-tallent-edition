@@ -50,6 +50,8 @@ struct UpdateTarget {
 bool update_message(const uint8_t *message, unsigned length);
 /* Starts a transfer and answers. */
 void update_begin(const UpdateTarget *target, uint32_t length, uint32_t crc);
+/* Ends a transfer to this target that has not come to its end. */
+void update_cancel(const UpdateTarget *target);
 /* The popup of a transfer is on the display. */
 bool update_active();
 /* Each round of the main loop: ends a transfer that has broken off. */
