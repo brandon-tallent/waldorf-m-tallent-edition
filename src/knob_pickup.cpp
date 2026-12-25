@@ -96,9 +96,9 @@ void pot_param_set(int param, int position)
 	int mode = knob_modes[part_state[k::SEL_MULTI_ACTIVE] == 1];
 	KnobState *s = knobs;
 
+	while (s->param != param && s->param != 0 && s != &knobs[POTS - 1])
+		s++;
 	if (mode != KNOB_JUMP) {
-		while (s->param != param && s->param != 0 && s != &knobs[POTS - 1])
-			s++;
 		if (s->param != param || s->part != part || s->written != stored) {
 			if (s->param != param)
 				s->knob = knob;
@@ -108,8 +108,9 @@ void pot_param_set(int param, int position)
 			s->fraction = stored << FRACTION_BITS;
 		}
 		value = pick_up(*s, knob, stored, mode == KNOB_SCALE, range);
-		s->knob = knob;
 	}
+	if (s->param == param)
+		s->knob = knob;		/* in Jump too: the other mode can have Pickup */
 	if (value != stored || mode == KNOB_JUMP) {
 		sound_edit_param(record, param, value);
 		if (param >= SP_ARP_MODE)

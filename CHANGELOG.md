@@ -6,6 +6,19 @@ the version.
 
 ## Unreleased
 
+- SysEx over USB: a full queue no longer garbles the messages that wait in it,
+  and a message is lost only when there is no room for it. It no longer costs
+  notes then.
+- A file transfer that starts again with a wrong request no longer crashes the
+  M. The last block of a file can be sent again when its reply got lost.
+- An engine or Glide edit over MIDI reaches the part it names, not the one
+  selected on the panel, and works on every page.
+- NRPN works with MPE on. It changed Osc 2 Octave.
+- Knob Pickup and Scale know where a knob is after it moved in a mode with
+  Jump.
+- Shift with the page encoder, or on a modulation source, takes one step a
+  detent, also when turned fast.
+
 ## 1.0.0 — 2026-12-23
 
 First public release of the Waldorf M Tallent Edition, for units with firmware

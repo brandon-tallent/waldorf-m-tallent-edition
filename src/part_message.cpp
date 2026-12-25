@@ -72,7 +72,9 @@ static void control_change(PartRecord &part, unsigned channel, unsigned controll
 			event_post(channel, value, UI_EVT_MIDI_BANK_SELECT);
 		return;
 	}
-	if (!mpe && (global_settings.control_receive == 0 || midi_nrpn(&part, channel, controller, value)))
+	if (!mpe && global_settings.control_receive == 0)
+		return;
+	if (midi_nrpn(&part, channel, controller, value))
 		return;
 	if (mapped < MIDI_CC_MAP_COUNT && midi_cc_param_table[mapped] >= 0) {
 		midi_control_edit(&part, midi_cc_param_table[mapped],

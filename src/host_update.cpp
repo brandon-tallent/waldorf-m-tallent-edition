@@ -64,6 +64,7 @@ FEATURE_RAM static struct {
 	uint32_t length, crc, blocks, next;
 	uint32_t heard;			/* microseconds, the last message */
 	bool active, verified;
+	bool finished;			/* the last transfer went well; its last block can come again */
 	char progress[24];
 } update;
 
@@ -311,6 +312,7 @@ bool update_active()
 static void end(bool good)
 {
 	update.active = update.verified = false;
+	update.finished = good;
 	widget_clear(&popup_window);
 	if (update.target->finish)
 		update.target->finish(good);
@@ -398,8 +400,18 @@ static void install()
 
 /* ---- a transfer ---- */
 
+void update_cancel(const UpdateTarget *target)
+{
+	if (update.active && update.target == target)
+		end(false);
+	update.finished = false;
+}
+
 void update_begin(const UpdateTarget *target, uint32_t length, uint32_t crc)
 {
+	if (update.active)
+		update_cancel(update.target);
+	update.finished = false;
 	update.target = target;
 	update.length = length;
 	update.crc = crc;
@@ -418,7 +430,9 @@ static void block(const uint8_t *b, unsigned length)
 	uint8_t data[UPDATE_BLOCK_BYTES];
 
 	if (!update.active) {
-		update_reply(index, UPDATE_NOT_STARTED);
+		bool repeat = update.finished && index == update.blocks;	/* the reply to the last block got lost */
+
+		update_reply(index, repeat ? UPDATE_VERIFIED : UPDATE_NOT_STARTED);
 		return;
 	}
 	if (index + 1 == update.next) {		/* a repeat of the block just written */
