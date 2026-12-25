@@ -27,8 +27,7 @@ static bool shift_page_step(void *view, int step)
 	return true;
 }
 
-/* Another step of this encoder is in the event queue. */
-static bool encoder_waits(unsigned code)
+bool encoder_waits(unsigned code)
 {
 	const EventQueue &ring = system_event_ring;
 
