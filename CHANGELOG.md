@@ -6,13 +6,8 @@ the version.
 
 ## Unreleased
 
-- The Store page takes every step of a fast turn of the Sound encoder. 1.11
-  ignored fast turns there.
-- After storing to another slot, the Store page no longer warns about that slot.
-- An arrangement stored to another slot takes its number. 1.11 kept the old one,
-  so the next Store offered the slot of the original.
-- The Store page names what it stores the same way in every line, and asks
-  before it replaces another sound or arrangement.
+- The LED of the Single/Multi encoder fades slowly in Multi mode. In Single mode
+  it is on with MPE and off without. In 1.11 it blinked all the time with MPE.
 
 ## 1.0.0 — 2026-12-23
 

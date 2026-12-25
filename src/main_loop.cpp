@@ -6,6 +6,7 @@
 #include "host_update.h"
 #include "midi.h"
 #include "midi_edit.h"
+#include "mode_led.h"
 #include "panel_settings.h"
 #include "part_midi.h"
 #include "selection_log.h"
@@ -49,6 +50,7 @@ void usb_in_message(uint8_t *frame, uint32_t message)
 void main_loop_end(uint32_t ticks)
 {
 	standby_check();
+	mode_led_update();
 	arp_page_check();
 	lfo_sync_check();
 	update_check();
