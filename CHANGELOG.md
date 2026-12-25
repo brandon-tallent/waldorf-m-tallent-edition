@@ -6,6 +6,10 @@ the version.
 
 ## Unreleased
 
+- SysEx over USB: a full queue no longer garbles the messages that wait in it,
+  and a message is lost only when there is no room for it. It no longer costs
+  notes then.
+
 ## 1.0.0 — 2026-12-23
 
 First public release of the Waldorf M Tallent Edition, for units with firmware

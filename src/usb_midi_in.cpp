@@ -23,7 +23,7 @@ enum {
    waiting leave room there. A message that finds no room is dropped. ---- */
 
 /* head: where the next message starts; tail: the oldest waiting; wrap: where the messages before a jump back to
-   the start end, or 0; start and size: the message being received. */
+   the start end, or 0; start and size: the message being received. Between messages start is head. */
 FEATURE_RAM static struct {
 	volatile uint32_t head, tail, wrap, count;
 	uint32_t start, size;
@@ -37,8 +37,20 @@ static inline void interrupts_on() { __asm__ volatile("cpsie i" ::: "memory"); }
 static uint8_t *buffer() { return usb_midi_device.rx.sysex_buffer; }
 static uint32_t even(uint32_t at) { return (at + 1) & ~1u; }
 
+/* The oldest message is the one at the start, once those before the jump are done. */
+static void queue_unwrap()
+{
+	if (q.wrap != 0 && q.tail >= q.wrap) {
+		q.tail = 0;
+		q.wrap = 0;
+	}
+}
+
 static void queue_start()
 {
+	if (q.start != q.head)		/* the last message moved to the start and never ended there */
+		q.wrap = 0;
+	queue_unwrap();
 	if (q.count == 0) {
 		q.head = 0;
 		q.tail = 0;
@@ -51,10 +63,10 @@ static void queue_start()
 /* Adds a byte to the message; false when there is no room. */
 static bool queue_put(uint8_t value)
 {
-	bool behind = q.count == 0 || q.start >= q.tail;	/* the waiting messages lie before this one */
+	bool behind = q.count == 0 || q.wrap == 0;	/* the waiting messages lie before this one */
 
 	if (q.start + q.size >= (behind ? SYSEX_IN_BUF_SIZE : q.tail)) {
-		if (!behind || q.start == 0 || q.count == 0 || q.size + 1 >= q.tail)
+		if (!behind || q.start == 0 || (q.count != 0 && q.size + 1 >= q.tail))
 			return false;
 		memmove(buffer(), buffer() + q.start, q.size);
 		q.wrap = q.start;
@@ -71,6 +83,7 @@ static void queue_end()
 	header[0] = q.messages;
 	header[1] = q.size - HEADER_BYTES;
 	q.head = even(q.start + q.size);
+	q.start = q.head;
 	q.count = q.count + 1;
 }
 
@@ -79,10 +92,7 @@ static void dispatch_until(uint8_t *ui_context, uint16_t messages)
 {
 	while (q.count != 0) {
 		interrupts_off();
-		if (q.wrap != 0 && q.tail >= q.wrap) {
-			q.tail = 0;
-			q.wrap = 0;
-		}
+		queue_unwrap();
 		interrupts_on();
 		uint16_t *header = reinterpret_cast<uint16_t *>(buffer() + q.tail);
 		uint32_t length = header[1];
@@ -140,7 +150,8 @@ static void message(ByteTripletQueue &queue, const uint8_t *bytes)
 	q.messages = q.messages + 1;
 }
 
-/* Packets of four bytes: the code index, then a message or up to three bytes of a SysEx message. */
+/* Packets of four bytes: the code index, then a message or up to three bytes of a SysEx message. What follows of a
+   SysEx message without room is no channel message: it would fill their queue, and notes be lost. */
 void UsbMidiRx::onReceptionComplete()
 {
 	uint8_t transfer[TRANSFER_MAX];
@@ -157,7 +168,7 @@ void UsbMidiRx::onReceptionComplete()
 		if (status == MIDI_STATUS_SYSEX) {
 			queue_start();
 			sysex_active = 1;
-		} else if (!sysex_active || (status > MIDI_DATA_MAX && status != MIDI_STATUS_EOX)) {
+		} else if (status > MIDI_DATA_MAX && status != MIDI_STATUS_EOX) {
 			message(queue, &packet[1]);
 			continue;
 		}
