@@ -13,6 +13,7 @@ the version.
   M. The last block of a file can be sent again when its reply got lost.
 - An engine or Glide edit over MIDI reaches the part it names, not the one
   selected on the panel, and works on every page.
+- NRPN works with MPE on. It changed Osc 2 Octave.
 
 ## 1.0.0 — 2026-12-23
 
