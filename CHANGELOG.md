@@ -14,6 +14,8 @@ the version.
 - An engine or Glide edit over MIDI reaches the part it names, not the one
   selected on the panel, and works on every page.
 - NRPN works with MPE on. It changed Osc 2 Octave.
+- Knob Pickup and Scale know where a knob is after it moved in a mode with
+  Jump.
 
 ## 1.0.0 — 2026-12-23
 
