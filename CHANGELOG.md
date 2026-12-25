@@ -6,6 +6,12 @@ the version.
 
 ## Unreleased
 
+### Fixed
+
+- A SysEx message over USB waits for the program change or note before it. Now
+  and then an edit sent right behind a program change went to the old sound, and
+  was lost when the new one loaded.
+
 ## 1.1.0 — 2026-12-25
 
 ### Added

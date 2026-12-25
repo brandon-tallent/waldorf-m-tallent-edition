@@ -109,7 +109,11 @@ static void dispatch_until(uint8_t *ui_context, uint16_t messages)
 
 void usb_sysex_dispatch(uint8_t *ui_context)
 {
-	dispatch_until(ui_context, q.messages);
+	/* Channel messages that came since the last look are still waiting, and SysEx behind them waits too. */
+	interrupts_off();
+	uint16_t before = q.messages - usb_midi_device.rx_queue->count;
+	interrupts_on();
+	dispatch_until(ui_context, before);
 }
 
 void usb_sysex_before(uint8_t *ui_context)
