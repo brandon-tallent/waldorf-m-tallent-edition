@@ -58,6 +58,18 @@ static void source_send(const PartRecord &part, unsigned controller, unsigned va
 		}
 }
 
+/* Program Change and Bank Select. The view loads the sounds of all parts on the channel for one event, so only the first
+   part that takes the message posts it. In 1.11 each of them did, and four parts loaded their sounds four times. */
+static void load_post(const PartRecord &part, unsigned channel, unsigned value, unsigned type, bool multi, uint8_t PartRecord::*filter)
+{
+	if (global_settings.global_pc_filter || (multi && part.*filter))
+		return;
+	for (const PartRecord *other = part_records; multi && other != &part; other++)
+		if (other->enable && other->midi_channel == part.midi_channel && !(other->*filter))
+			return;
+	event_post(channel, value, type);
+}
+
 static void control_change(PartRecord &part, unsigned channel, unsigned controller, unsigned value, bool multi, bool mpe)
 {
 	unsigned mapped = controller - MIDI_CC_MAP_FIRST, offset = controller - MIDI_CC_OFFSET_FIRST;
@@ -68,8 +80,7 @@ static void control_change(PartRecord &part, unsigned channel, unsigned controll
 			dsps_send(DSP_MSG_MOD_WHEEL, part.index, value);
 		return;
 	case MIDI_CC_BANK_LSB:
-		if (!global_settings.global_pc_filter && !(multi && part.filter_bank_select))
-			event_post(channel, value, UI_EVT_MIDI_BANK_SELECT);
+		load_post(part, channel, value, UI_EVT_MIDI_BANK_SELECT, multi, &PartRecord::filter_bank_select);
 		return;
 	}
 	if (!mpe && global_settings.control_receive == 0)
@@ -142,8 +153,8 @@ void midi_part_channel_message(PartRecord *record, uint32_t message)
 			control_change(part, channel, data1, data2, multi, mpe);
 		return;
 	case MIDI_PROGRAM_CHANGE:
-		if (master && !global_settings.global_pc_filter && !(multi && part.filter_program_change))
-			event_post(channel, data1, UI_EVT_MIDI_PROGRAM_CHANGE);
+		if (master)
+			load_post(part, channel, data1, UI_EVT_MIDI_PROGRAM_CHANGE, multi, &PartRecord::filter_program_change);
 		return;
 	case MIDI_CHANNEL_PRESSURE:
 		if (mpe)
