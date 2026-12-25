@@ -16,6 +16,8 @@ the version.
 - NRPN works with MPE on. It changed Osc 2 Octave.
 - Knob Pickup and Scale know where a knob is after it moved in a mode with
   Jump.
+- Shift with the page encoder, or on a modulation source, takes one step a
+  detent, also when turned fast.
 
 ## 1.0.0 — 2026-12-23
 

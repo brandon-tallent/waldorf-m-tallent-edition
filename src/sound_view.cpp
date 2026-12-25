@@ -8,17 +8,21 @@
 
 using namespace k;
 
-/* Shift + page encoder past the first or last subpage of a section: moves to the last or first subpage of
-   the section before or after it (ARP to VCA, no wrap). False inside a section, where the page encoder
-   works as without Shift. */
+/* Shift + page encoder: one subpage a detent, also for a quick one, which the panel multiplies by 4 or 8. Past the
+   first or last subpage of a section it moves to the last or first subpage of the section before or after it (ARP to
+   VCA, no wrap). False on a page that is no section. */
 static bool shift_page_step(void *view, int step)
 {
 	void *page = at<void *>(view, SV_CHILD_PAGE);
 	int section = at<int>(view, SV_PAGE_NUMBER);
 	int target = page ? at<int>(page, PAGE_SUBPAGE) + step : 0;
 
-	if (!page || section > SV_PAGE_VCA || (target >= 0 && target < at<int>(page, PAGE_SUBPAGE_COUNT)))
+	if (!page || section > SV_PAGE_VCA)
 		return false;
+	if (target >= 0 && target < at<int>(page, PAGE_SUBPAGE_COUNT)) {
+		static_cast<SectionPage *>(page)->set_subpage(target);
+		return true;
+	}
 	if (section == (step < 0 ? SV_PAGE_ARP : SV_PAGE_VCA))
 		return true;
 	sound_view_select_page(view, step < 0 ? section - 1 : section + 1);
@@ -44,7 +48,7 @@ static bool encoder_waits(unsigned code)
 bool sound_view_event(SoundView *view, int code, int value, int type)
 {
 	if (type == UI_EVT_ENCODER && code == ENC_PAGE && part_state[SEL_SHIFT_HELD])
-		return shift_page_step(view, value);
+		return shift_page_step(view, value < 0 ? -1 : 1);
 	/* One sound or arrangement a detent. The panel multiplies quick detents by 4 or 8, and 1.11 ignored
 	   those, so a quick turn lost them. Only the last sound of a turn loads. */
 	if (type == UI_EVT_ENCODER && code == BTN_RECALL) {

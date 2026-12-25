@@ -92,7 +92,7 @@ void param_cell_dim(ParamCell *cell)
 static const uint8_t mod_source_groups[] = {0, 1, 3, 5, 10, 16, 24, 29, 30, 31, 32, 37};
 enum { PARAM_TYPE_MOD_SOURCE = 7, MOD_SOURCE_GROUPS = sizeof mod_source_groups };
 
-/* One group a detent. */
+/* One group up or down. */
 static int mod_source_group_step(int source, int step)
 {
 	int group = 0;
@@ -124,7 +124,8 @@ bool section_page_event(SectionPage *page, int code, int value, int type)
 		return true;
 	if (!part_state[SEL_SHIFT_HELD] || static_cast<int8_t>(sound_param_type_table[param + 1]) != PARAM_TYPE_MOD_SOURCE)
 		return false;
-	sound_edit_param(part, param, mod_source_group_step(part->params[param], value));
+	/* One group a detent: the panel multiplies quick ones by 4 or 8. */
+	sound_edit_param(part, param, mod_source_group_step(part->params[param], value < 0 ? -1 : 1));
 	event_post(param, part->params[param], UI_EVT_KNOB);
 	return true;
 }
