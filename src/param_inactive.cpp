@@ -4,6 +4,8 @@
 #include "screens.h"
 #include "sound.h"
 #include "host_constants.h"
+#include "system.h"
+#include "voices.h"
 
 using namespace k;
 
@@ -48,6 +50,8 @@ bool sound_param_inactive(const PartRecord *part, int param)
 
 	if (digivcf_param(param) && p[SP_DIGIVCF_ENABLED] == 0)
 		return true;
+	if (param == SP_VOICESTEALMODE || param == SP_VOICE_LIMIT)
+		return global_settings.multi_mode != 0 || !part_is_poly(*part);
 	if (algorithm_param(param))
 		return engine != ENGINE_MVA;
 	if (param == SP_TRANSITION_ENABLE)

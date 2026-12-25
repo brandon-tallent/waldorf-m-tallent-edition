@@ -1,20 +1,20 @@
-/* The settings 1.11 does not have: how the knobs take over a value, and standby. */
+/* The settings 1.11 does not have: how the knobs take over a value, standby, and the LED of the Single/Multi encoder. */
 #pragma once
 #include "feature.h"
 #include "storage.h"
 
 extern const char fmt_firmware_version[];	/* first line of the System pages: 1, 1, 1 and the serial number */
 extern const char str_mpe_panel[];	/* title of settings page S4 */
-extern const char str_knobs_single[], str_knobs_multi[], str_standby[];
+extern const char str_knobs_single[], str_knobs_multi[], str_standby[], str_multi_led[];
 
-/* ---- Global parameters 86 to 88 (panel_settings.cpp) ---- */
-/* Sees every Global parameter set; true for these three. */
+/* ---- Global parameters 57 and 86 to 88 (panel_settings.cpp) ---- */
+/* Sees every Global parameter set; true for these four. */
 bool panel_setting_set(int param, int value) LABEL(panel_setting_set);
 /* Their value; 0 for any other number. */
 int panel_setting(int param) LABEL(panel_setting);
-/* The value text of a settings row of these three; leaves the text of any other row alone. */
+/* The value text of a settings row of these four; leaves the text of any other row alone. */
 void panel_setting_text(int param, int value, char text[8]) LABEL(panel_setting_text);
-/* Page S4: sets its last row, and the three below it. */
+/* Page S4: sets its last row, and the four below it. */
 void panel_setting_rows(void *page, uint32_t row, uint32_t param) LABEL(panel_setting_rows);
 /* The settings file keeps them in bytes 1.11 writes as 0: into the record before it is written, and out of
    it after it was read. */

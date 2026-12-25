@@ -19,7 +19,7 @@ bool store_page_event(StorePage *page, int code, int value, int type) LABEL(stor
 /* The sound or the arrangement was written; a negative result is an error. */
 void store_page_stored(StorePage *page, int result) LABEL(store_page_stored);
 /* Reads the name in the chosen slot and shows it, with the question above it. */
-void store_page_show_slot(StorePage *page) LABEL(store_page_show_slot);
+void store_page_draw(void *page) LABEL(store_page_draw);
 
 /* The question for the slot a sound or an arrangement came from, and for any other. */
 extern const char str_store_sound[], str_store_arrangement[], str_replace_sound[], str_replace_arrangement[];

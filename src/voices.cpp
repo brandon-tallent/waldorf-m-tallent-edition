@@ -57,19 +57,27 @@ static bool voice_serves(unsigned voice, const PartRecord &part)
 	return !voice_alloc_table.part_map_valid || voice_alloc_table.part[voice] == part.index;
 }
 
+/* The voices that new notes of a part can take are those below this number. A Multi has its own voice map. */
+static unsigned voice_limit(const PartRecord &part)
+{
+	unsigned limit = voice_alloc_table.part_map_valid ? 0 : part.params[SP_VOICE_LIMIT];
+
+	return limit ? limit : VOICE_ALLOC_MAX;
+}
+
 /* A voice for a note: the next free one of the part, else the one its steal mode takes, else none. */
 static unsigned voice_take(const PartRecord &part, unsigned note, unsigned channel)
 {
 	VoiceAllocTable &table = voice_alloc_table;
 	uint8_t &last = table.part_map_valid ? table.last_per_part[part.index] : table.last;
 	unsigned mode = table.part_map_valid ? part.steal_mode : table.steal_type;
-	unsigned voice = table.next, taken = VOICE_NONE;
+	unsigned limit = voice_limit(part), voice = table.next, taken = VOICE_NONE;
 	uint32_t lowest = UINT32_MAX;
 
 	for (unsigned left = table.count; left != 0; left--) {
 		unsigned next = voice + 1 < table.count ? voice + 1 : 0;
 
-		if (voice_serves(voice, part)) {
+		if (voice < limit && voice_serves(voice, part)) {
 			uint32_t key = table.note[voice];
 
 			if (!table.busy[voice]) {
@@ -168,6 +176,11 @@ static void mono_note_off(PartRecord &part, HeldNotes &held, bool legato, unsign
 static unsigned play_mode(const PartRecord &part)
 {
 	return global_settings.multi_mode == 0 && global_settings.mpe_enabled == 1 ? PLAY_POLY : part.params[SP_PLAYMODE];
+}
+
+bool part_is_poly(const PartRecord &part)
+{
+	return play_mode(part) == PLAY_POLY;
 }
 
 void part_note_on(PartRecord &part, unsigned note, unsigned velocity, unsigned channel)

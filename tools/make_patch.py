@@ -184,7 +184,8 @@ def make_script(args):
             if name in dropped:
                 continue
             if name.startswith(('.text.', '.rodata.')) and kind == 'PROGBITS':
-                code.append((size + 3 & ~3, f'*({name})'))
+                # With its file: static functions of two files may have one name.
+                code.append((size + 3 & ~3, f'*/{Path(path).name}({name})'))
             if name == '.data' or name.startswith(('.data.', '.init_array')):
                 die(f'{path}: {name}: the patch has no initialised data and no constructors')
     gaps = [[s, (e & ~3) - s, []] for s, e in layout['gaps']]
@@ -213,9 +214,10 @@ def make_script(args):
         {s['address'] for s in layout['sites']} | {s['skip'] for s in layout['sites'] if s.get('skip')})]
     lines += ['SECTIONS', '{']
     lines += [f"\t.site.{s['address']:08x} {s['address']:#x} : {{ KEEP(*(.site.{s['address']:08x})) }}" for s in layout['sites']]
-    for i, (start, _, names) in enumerate(gaps):
+    for i, ((start, _, names), (_, limit)) in enumerate(zip(gaps, layout['gaps'])):
         if names:
-            lines += [f'\t.gap{i} {start:#x} : {{ {" ".join(names)} }}']
+            lines += [f'\t.gap{i} {start:#x} : {{ {" ".join(names)} }}',
+                      f'\tASSERT(ADDR(.gap{i}) + SIZEOF(.gap{i}) <= {limit:#x}, "code runs past the reclaimed range at {start:#x}")']
     lines += [f'\t.tail {end + 3 & ~3:#x} : {{', '\t\t*(.text .text.*)', '\t\t*(.rodata .rodata.*)', '\t\t. = ALIGN(4);', '\t}',
               *([f'\tASSERT(ADDR(.tail) + SIZEOF(.tail) <= {IMAGE_LIMIT:#x}, "the image is too long for the bootloader")']
                 if args.first else []),

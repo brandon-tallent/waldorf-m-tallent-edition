@@ -30,6 +30,8 @@ enum SoundParam {
 	SP_LFO2_SYMMETRY = 175,
 	SP_LFO2_RANGE = 178,
 	SP_ARP_MODE = 184,
+	SP_ARP_PATTERN_IDX = 187,
+	SP_VOICE_LIMIT = 196,	/* unused in 1.11: the most notes of the arpeggiator */
 	SP_GLOBAL_LFO_MIDISYNCBARVALUE = 199,
 	SP_MMWMODE = 200,
 	SP_PLAYMODE = 201,

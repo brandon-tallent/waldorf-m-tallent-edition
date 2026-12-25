@@ -120,7 +120,7 @@ manual applies.</p>
 <ol>
 <li><a href="#start">Version and settings</a></li>
 <li><a href="#panel">Panel</a>
-<ol><li><a href="#knobs">Knob modes</a></li><li><a href="#shift">Shift shortcuts</a></li><li><a href="#gray">Gray parameters</a></li><li><a href="#standby">Standby</a></li></ol></li>
+<ol><li><a href="#knobs">Knob modes</a></li><li><a href="#shift">Shift shortcuts</a></li><li><a href="#vmax">Voice limit</a></li><li><a href="#gray">Gray parameters</a></li><li><a href="#standby">Standby</a></li><li><a href="#led">Single/Multi LED</a></li></ol></li>
 <li><a href="#multi">Multi mode</a></li>
 <li><a href="#midi">MIDI</a>
 <ol><li><a href="#clock">Clock</a></li><li><a href="#sends">What the panel sends</a></li><li><a href="#nrpn">NRPN</a></li><li><a href="#mpe">MPE</a></li><li><a href="#editors">Editors</a></li></ol></li>
@@ -128,7 +128,7 @@ manual applies.</p>
 <li><a href="#update">Updating over USB</a></li>
 <li><a href="#back">Going back to 1.11</a></li>
 <li><a href="#fixed">Fixed since 1.11</a>
-<ol><li><a href="#fixed-midi">MIDI</a></li><li><a href="#fixed-sounds">Sounds and parts</a></li><li><a href="#fixed-panel">Panel and display</a></li><li><a href="#fixed-files">Files</a></li></ol></li>
+<ol><li><a href="#fixed-panel">Panel and display</a></li><li><a href="#fixed-midi">MIDI</a></li><li><a href="#fixed-sounds">Sounds and parts</a></li><li><a href="#fixed-files">Files</a></li></ol></li>
 </ol>
 </nav>
 
@@ -138,7 +138,7 @@ manual applies.</p>
 <samp>1.11-Tallent-1.0.0</samp>: Tallent Edition 1.0.0 for Waldorf’s firmware 1.11.</p>
 <p>The new settings are on page <b>S4 MPE/Panel</b>. Choose a setting with display dial 1 and change it with dial 2.
 Press <kbd>Store</kbd> to keep the settings for the next time you switch the M on.</p>
-<figure><img src="data:image/png;base64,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" width="320" height="240" alt=""><figcaption>Page S4 with the settings for the knobs and for standby</figcaption></figure>
+<figure><img src="data:image/png;base64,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" width="320" height="240" alt=""><figcaption>Page S4 with the settings for the knobs, standby and the Single/Multi LED</figcaption></figure>
 
 <h2 id="panel">Panel</h2>
 <h3 id="knobs">Knob modes</h3>
@@ -159,6 +159,17 @@ a sound, choosing another part or changing the value in another way starts again
 <div><dt><kbd>Shift</kbd> + display dial</dt><dd>On a modulation source, goes to the next group of sources: wheel and bend, LFOs, envelopes, MIDI controllers, assignable controllers, keyboard and so on.</dd></div>
 </dl>
 
+<h3 id="vmax">Voice limit</h3>
+<p><b>V.MAX</b> limits the voices a sound plays in Single mode. Press <kbd>Shift</kbd> + <kbd>Mode/Map</kbd> to open the
+Voice Allocator page and turn display dial 3. <samp>All</samp> uses every voice of the unit.</p>
+<p>With a long release and V.MAX at 3, a chord of three notes rings until you play the next one, which takes over its voices.
+With 6, the last two chords ring. In an arpeggio, V.MAX sets how many notes ring at the same time.</p>
+<p>When you hold more notes than V.MAX allows, <b>V.STEAL</b> selects the note that stops. Notes held by the sustain pedal
+give up their voices as well.</p>
+<p>V.MAX is stored with the sound. It has no effect in the mono play modes or in Multi mode, where the Multi sets the voices
+of each part.</p>
+<figure><img src="data:image/png;base64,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" width="320" height="240" alt=""><figcaption>Three voices: every new chord of three notes ends the last one</figcaption></figure>
+
 <h3 id="gray">Gray parameters</h3>
 <p>A parameter that has no effect with the current settings is gray, and its dial does nothing. For example, Travel is gray
 in the Classic oscillator mode, and the digital filter is gray while it is off.</p>
@@ -167,6 +178,14 @@ in the Classic oscillator mode, and the digital filter is gray while it is off.<
 <h3 id="standby">Standby</h3>
 <p><b>Standby</b> on page S4 switches the display and the LEDs off after 1 to 120 minutes without a touch of the panel.
 The M keeps playing. The first press or turn only switches the lights on again.</p>
+
+<h3 id="led">Single/Multi LED</h3>
+<p><b>Single/Multi LED</b> on page S4 sets what the LED of the Single/Multi encoder does.</p>
+<dl>
+<div><dt>Blink</dt><dd>As in firmware 1.11: on in Multi mode, blinking in Single mode with MPE.</dd></div>
+<div><dt>Fade</dt><dd>It fades slowly in Multi mode and is on in Single mode with MPE.</dd></div>
+</dl>
+<p>In Single mode without MPE it is off.</p>
 
 <h2 id="multi">Multi mode</h2>
 <ul>
@@ -224,6 +243,42 @@ stay.</p>
 
 <h2 id="fixed">Fixed since 1.11</h2>
 <p>These faults of Waldorf’s firmware 1.11 are gone in the Tallent Edition.</p>
+<h3 id="fixed-panel">Panel and display</h3>
+<ul>
+<li>The Store page takes every step of a fast turn of the Sound encoder. 1.11
+took only one.</li>
+<li>After you store to another slot, the Store page no longer warns about that
+slot.</li>
+<li>An arrangement stored to another slot takes its number. 1.11 kept the old one,
+so the next Store offered the slot of the original.</li>
+<li>The display changes without flicker, and no change is lost: names and values
+edited over MIDI show at once.</li>
+<li>The Sound encoder takes every step of a fast turn and loads only the last
+sound of it. No encoder loses a step while a sound loads.</li>
+<li>The page after power-on shows the values of the sound. In 1.11 it showed
+those of an empty sound until you opened it again.</li>
+<li>The ARP page no longer flickers with the beat. A dot beside the tempo blinks
+instead.</li>
+<li>With MIDI Clock Mode Auto the ARP page names the clock in use: AUTO (INT) or
+AUTO (EXT).</li>
+<li>The ARP page shows the tempo of an external clock as a steady number. 1.11
+showed it only after a Start, and the number jumped.</li>
+<li>In Multi mode the sound name no longer prints over the parameter readout.</li>
+<li>The ARP button blinks on the beat after a Stop and a Start. It kept the count
+from before the Stop.</li>
+<li>The BPM value of the ARP page starts at 40, the lowest tempo the arpeggiator
+plays. It went down to 30.</li>
+<li>The LFO LEDs run in every range and symmetry and go fully dark. They froze in
+some settings.</li>
+<li>A character set past the end of a name stays. 1.11 lost it.</li>
+<li>The slot number and the name of a sound have a gap between them. "00.001" and
+"1st Pad" read as one number before.</li>
+<li>The value bar opens on a clear background. Pixels of the sound name stayed
+above it.</li>
+<li>A Multi map names the parts that are off every time it opens.</li>
+<li>The first voice sounds when a VCF Tune page opens. The page was silent until
+you chose another voice.</li>
+</ul>
 <h3 id="fixed-midi">MIDI</h3>
 <ul>
 <li>MIDI Clock Mode Auto follows the incoming clock. In 1.11 the arpeggiator ran
@@ -291,36 +346,6 @@ the Multi.</li>
 them played those of the last part.</li>
 <li>The parts of an erased arrangement take pitch bend, controllers and program
 changes.</li>
-</ul>
-<h3 id="fixed-panel">Panel and display</h3>
-<ul>
-<li>The display changes without flicker, and no change is lost: names and values
-edited over MIDI show at once.</li>
-<li>The Sound encoder takes every step of a fast turn and loads only the last
-sound of it. No encoder loses a step while a sound loads.</li>
-<li>The page after power-on shows the values of the sound. In 1.11 it showed
-those of an empty sound until you opened it again.</li>
-<li>The ARP page no longer flickers with the beat. A dot beside the tempo blinks
-instead.</li>
-<li>With MIDI Clock Mode Auto the ARP page names the clock in use: AUTO (INT) or
-AUTO (EXT).</li>
-<li>The ARP page shows the tempo of an external clock as a steady number. 1.11
-showed it only after a Start, and the number jumped.</li>
-<li>In Multi mode the sound name no longer prints over the parameter readout.</li>
-<li>The ARP button blinks on the beat after a Stop and a Start. It kept the count
-from before the Stop.</li>
-<li>The BPM value of the ARP page starts at 40, the lowest tempo the arpeggiator
-plays. It went down to 30.</li>
-<li>The LFO LEDs run in every range and symmetry and go fully dark. They froze in
-some settings.</li>
-<li>A character set past the end of a name stays. 1.11 lost it.</li>
-<li>The slot number and the name of a sound have a gap between them. "00.001" and
-"1st Pad" read as one number before.</li>
-<li>The value bar opens on a clear background. Pixels of the sound name stayed
-above it.</li>
-<li>A Multi map names the parts that are off every time it opens.</li>
-<li>The first voice sounds when a VCF Tune page opens. The page was silent until
-you chose another voice.</li>
 </ul>
 <h3 id="fixed-files">Files</h3>
 <ul>

@@ -31,6 +31,13 @@ void param_cell_dim(ParamCell *cell) LABEL(param_cell_dim);
 /* Sees every event of a section page first; true when it is done. */
 bool section_page_event(SectionPage *page, int code, int value, int type) LABEL(section_page_event);
 
+/* ---- the voice limit of a sound (voice_limit.cpp) ---- */
+extern const char str_v_max[];
+/* The value text of the voice limit at 0; false for any other value or parameter. */
+bool voice_limit_text(const int *param, int value, char *text) LABEL(voice_limit_text);
+/* Before the value bar draws. */
+void voice_limit_bar_scale(BarWidget *bar);
+
 /* ---- knob pickup (knob_pickup.cpp) ---- */
 extern uint8_t knob_modes[2];	/* Global parameters 86 and 87: Single, Multi */
 /* Draws the value bar, with a white mark at the knob while it has not reached the value. */

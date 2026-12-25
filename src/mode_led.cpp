@@ -1,6 +1,7 @@
-/* The LED of the Single/Multi encoder: it fades slowly in Multi mode. In Single mode it is on with MPE and off without;
-   1.11 blinked for MPE all the time (the site at 0x08026b7a). */
+/* The LED of the Single/Multi encoder. Blink is what 1.11 does: on in Multi mode, blinking in Single mode with MPE. Fade:
+   it fades slowly in Multi mode and is on in Single mode with MPE. Both leave it dark in Single mode without MPE. */
 #include "mode_led.h"
+#include "feature.h"
 #include "host_constants.h"
 #include "micros.h"
 #include "panel.h"
@@ -13,11 +14,22 @@ enum {
 	CYCLE_MASK = 2 * LEVEL_MAX + 1,
 };
 
+FEATURE_RAM uint8_t multi_led_fades;
+
+/* 1.11 writes the mode of the LED every 200 ms, before this in the same round. */
 void mode_led_update()
 {
-	unsigned step = (micros_since_boot() >> STEP_SHIFT) & CYCLE_MASK;
-	unsigned rise = step <= LEVEL_MAX ? step : CYCLE_MASK - step;
-	unsigned level = LEVEL_MIN + rise * (LEVEL_MAX - LEVEL_MIN) / LEVEL_MAX;
+	PanelLedRecord &led = button_led[LED_MULTI];
 
-	button_led[LED_MODE].level = part_state[k::SEL_MULTI_ACTIVE] ? level : LEVEL_MAX;
+	led.level = LEVEL_MAX;
+	if (!multi_led_fades)
+		return;
+	if (part_state[k::SEL_MULTI_ACTIVE]) {
+		unsigned step = (micros_since_boot() >> STEP_SHIFT) & CYCLE_MASK;
+		unsigned rise = step <= LEVEL_MAX ? step : CYCLE_MASK - step;
+
+		led.level = LEVEL_MIN + rise * (LEVEL_MAX - LEVEL_MIN) / LEVEL_MAX;
+	} else if (led.mode == LED_BLINKING) {
+		led.mode = LED_ON;
+	}
 }

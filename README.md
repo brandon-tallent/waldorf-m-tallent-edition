@@ -21,6 +21,7 @@ Added:
 * Parameters the oscillator mode does not use are gray, and the encoders leave them alone.
 * NRPN for every sound parameter.
 * Editors can read and set each part of a Multi without storing it.
+* A voice limit for each sound in Single mode, so that a new chord can cut the release of the last one.
 * A part can use all 16 voices of a unit with the voice expansion.
 * Later versions install over USB, without the SD card. Transitions go in and out over USB too.
 

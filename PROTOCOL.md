@@ -101,6 +101,7 @@ These numbers are new:
 | 91 | Tuning, Hz |
 | 92 | Tuning, thousandths of Hz |
 | 93 | Tuning file |
+| 94 | Single/Multi LED: 0 Blink, 1 Fade |
 
 ## What the panel sends
 
@@ -127,6 +128,9 @@ This sets parameter 69 to 11 on channel 1:
 ```text
 B0 63 00   B0 62 45   B0 06 40   B0 26 0B
 ```
+
+Parameter 196, which Waldorf's specification lists as not used, is the voice limit V.MAX: 1 to 15, or 0 for all voices. Sound
+dumps contain it too.
 
 While a parameter is selected, controllers 6 and 38 are data entry only. Without a selection they are what they are in
 firmware 1.11. For Transition Start and End, which need 15 bits, the message carries the low 14 bits.

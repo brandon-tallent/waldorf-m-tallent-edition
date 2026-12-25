@@ -19,7 +19,6 @@ enum {
 	BUTTON_ENV_SELECT = 17,
 	ENV_SELECT_LEDS = 5,	/* one press for each */
 	PUSH_FIRST = 19,	/* code of the first encoder push */
-	LED_BLINKING = 2,
 	POT_END = 1023,
 	CONTROLS_MAX = 25,
 	POPUP_TITLE = 16, POPUP_STEP = 68, POPUP_HINT = 120,

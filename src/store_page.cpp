@@ -34,7 +34,7 @@ bool store_page_event(StorePage *page, int code, int value, int type)
 	page->elsewhere = page->bank != page->from_bank || page->sound != page->from_sound ||
 			  page->arrangement != page->from_arrangement;
 	if (!encoder_waits(code))
-		store_page_show_slot(page);
+		store_page_draw(page);
 	return true;
 }
 
@@ -53,5 +53,5 @@ void store_page_stored(StorePage *page, int result)
 		at<int16_t>(page, VIEW_ARRANGEMENT) = page->arrangement;
 	}
 	selection_log_later();
-	store_page_show_slot(page);
+	store_page_draw(page);
 }

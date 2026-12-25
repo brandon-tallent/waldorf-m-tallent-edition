@@ -80,7 +80,8 @@ struct GlobalsRec {
 	uint8_t knobs_single;		/* 132: knob pickup, 0 Jump (also an older file) */
 	uint8_t knobs_multi;		/* 133 */
 	uint8_t standby_minutes;	/* 134: 0 off (also an older file) */
-	uint8_t unused135[GLOBALS_REC_SIZE - 135];
+	uint8_t multi_led_fades;	/* 135: 0 Blink (also an older file) */
+	uint8_t unused136[GLOBALS_REC_SIZE - 136];
 };
 
 static_assert(sizeof(GlobalsRec) == GLOBALS_REC_SIZE, "globals record size");

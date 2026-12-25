@@ -10,6 +10,8 @@ void dsps_send(unsigned message, unsigned index, unsigned low = 0, unsigned high
 /* A note of a part. The channel tells notes of MPE apart; it is 0 without MPE. */
 void part_note_on(PartRecord &part, unsigned note, unsigned velocity, unsigned channel);
 void part_note_off(PartRecord &part, unsigned note, unsigned velocity, unsigned channel);
+/* Whether each note of a part takes a voice of its own. */
+bool part_is_poly(const PartRecord &part);
 /* The sustain pedal of a part, for its legato mode. */
 void part_pedal(PartRecord &part, bool down);
 /* The oscillator mode of a part to the DSPs; build: they also build its wavetables. */

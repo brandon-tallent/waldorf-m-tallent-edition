@@ -8,6 +8,7 @@ constexpr uint8_t VOICE_NONE = 255;	/* no voice, or an unassigned part entry */
 constexpr uint8_t STEAL_LATE = 0;	/* reuse the voice given out last */
 constexpr uint8_t STEAL_EARLY = 1;	/* the voice with the oldest note on */
 constexpr uint8_t STEAL_HIGHEST = 3;	/* the voice sounding the highest note */
+constexpr uint32_t VOICE_ALLOC_MAX = 16;
 
 struct VoiceAllocTable {
 	uint8_t busy[16];            // +0: busy flag per voice

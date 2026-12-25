@@ -135,6 +135,7 @@ void value_bar_draw(BarWidget *bar)
 	/* The line inside the frame at the top and bottom, where 1.11 left bits of a longer readout. */
 	lcd_draw_hline(bar->display, bar->x + 1, bar->y + 1, BAR_INSIDE, COLOR_BLACK);
 	lcd_draw_hline(bar->display, bar->x + 1, bar->y + bar->height - 1, BAR_INSIDE, COLOR_BLACK);
+	voice_limit_bar_scale(bar);
 	widget_scale_value(bar);
 	if (marked) {
 		const Range range = range_of(mark.param);
