@@ -28,6 +28,8 @@ void sound_view_select_page(void *view, uint32_t page) LABEL(sound_view_select_p
 void system_page_row_set(void *page, uint32_t row, uint32_t param) LABEL(system_page_row_set);
 
 void sound_view_show_sound_name(void *view) LABEL(sound_view_show_sound_name);
+/* The Recall row in Single mode, from the bank, the sound and the name in the view. */
+void sound_view_recall_draw(void *view) LABEL(sound_view_recall_draw);
 void part_assign_sound(void *page, int bank, int sound, int part) LABEL(part_assign_sound);
 
 /* The views hold their widgets as raw objects; these overloads pass them on to the typed functions of ui.h. */

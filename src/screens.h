@@ -19,6 +19,8 @@ void main_view_marks_clear(MainView *view) LABEL(main_view_marks_clear);
 bool sound_view_event(SoundView *view, int code, int value, int type) LABEL(sound_view_event);
 /* Another step of this encoder is in the event queue. */
 bool encoder_waits(unsigned code);
+/* The title of a sound was drawn: draws the Recall row for the same sound. */
+void sound_view_recall_row(void *view) LABEL(sound_view_recall_row);
 /* part_assign_sound for MIDI Bank Select in Multi mode: `link` is the sound of the part, which counts from
    1; 1.11 passed it as a card slot, which counts from 0. */
 void part_assign_linked(void *view, int bank, int link, int part) LABEL(part_assign_linked);

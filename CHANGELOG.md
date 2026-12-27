@@ -6,6 +6,11 @@ the version.
 
 ## Unreleased
 
+### Fixed
+
+- The Recall row names the sound Recall loads. After a Store, the System page or
+  a program change it went on naming another one, as in 1.11.
+
 ## 1.1.0 — 2026-12-25
 
 ### Added

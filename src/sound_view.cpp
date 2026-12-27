@@ -74,6 +74,17 @@ bool sound_view_event(SoundView *view, int code, int value, int type)
 	return false;
 }
 
+/* 1.11 drew the row only for the Sound encoder and the bank buttons. After a Store, the System page or a program change
+   it still named another sound than Recall loaded. */
+void sound_view_recall_row(void *view)
+{
+	char *name = &at<char>(view, SV_RECALL_NAME);
+
+	name[0] = 0;
+	sound_slot_read(at<SoundIo *>(view, SV_SOUND_IO), at<int16_t>(view, SV_BANK), at<int16_t>(view, SV_SOUND), name);
+	sound_view_recall_draw(view);
+}
+
 /* part_assign_sound stores the slot it loads as the link, so the link goes back. */
 void part_assign_linked(void *view, int bank, int link, int part)
 {
