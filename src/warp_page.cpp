@@ -2,6 +2,7 @@
    parameters in 1.11. The mode takes the place of the algorithm; amount, source and depth are the Meta parameters. */
 #include <stdio.h>
 #include <string.h>
+#include "detune_page.h"
 #include "effect_slot.h"
 #include "screens.h"
 #include "sound.h"
@@ -70,7 +71,7 @@ bool warp_param_name(const int *param, const char **name)
 	int slot = slot_of(*param);
 
 	if (slot == SLOT_NONE)
-		return effect_param_name(*param, name);
+		return detune_param_name(*param, name) || effect_param_name(*param, name);
 	*name = names[slot];
 	return true;
 }
@@ -99,6 +100,10 @@ const char *readout_section_label(const int *param)
 {
 	if (is_effect_param(*param))
 		return "FX";
+	if (is_curve_param(*param))
+		return "ENV";
+	if (is_detune_mod(*param))
+		return *param < SP_OSC2_DETUNE_MOD_SOURCE ? S(str_osc1) : S(str_osc2);
 	if (slot_of(*param) == SLOT_NONE)
 		return sound_param_section_label(param);
 	if (is_warp_mode(*param)) {

@@ -165,7 +165,7 @@ uint32_t midi_knob_out(uint32_t code, int value)
 	bool from_midi = code != param;
 
 	part_state[k::SEL_SKIP_NEXT_CC] = from_midi;	/* 1.11 sends the control change unless this is set */
-	if (!from_midi && param < SP_EFFECT_END &&
+	if (!from_midi && param < SP_SOUND_END &&
 	    (param >= KNOBS_WITH_CC || static_cast<int8_t>(knob_cc_table[param]) <= 0))
 		midi_sound_param_out(param, value);
 	return param;

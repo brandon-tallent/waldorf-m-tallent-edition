@@ -15,6 +15,9 @@ extern float voice_dac_res[8];
 extern float voice_vca_gain_left[8];
 extern float voice_vca_gain_right[8];
 extern float voice_vca_scale[8];
+extern int16_t sai_tx_buffer[2048];	// what goes to the codec: frames of a sample of voice 7 to voice 0
+extern uint16_t sai_a_buf_offset;	// of the half to render
+extern uint8_t master_volume;
 extern volatile float master_gain;   // master volume squared times a constant, multiplied into the VCA DAC values
 extern int16_t *part_wave_buf_osc1[4];
 extern int16_t *part_wave_buf_osc2[4];

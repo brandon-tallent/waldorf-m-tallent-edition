@@ -9,6 +9,8 @@ described here.
 - [Sound of a part](#sound-of-a-part)
 - [Oscillator warps](#oscillator-warps)
 - [Voice Spread](#voice-spread)
+- [Detune modulation](#detune-modulation)
+- [Regen envelopes](#regen-envelopes)
 - [Effect](#effect)
 - [Order of messages](#order-of-messages)
 - [Part settings](#part-settings)
@@ -112,6 +114,38 @@ Each new note of a part takes the next of six places and keeps it until its voic
 | Value | −1 | +1 | −0.6 | +0.6 | −0.2 | +0.2 |
 
 The seventh note takes the first place again. Each part counts its own notes. A legato note does not take a new place.
+
+## Detune modulation
+
+Sound parameters 192 to 195, which Waldorf's specification lists as not used, modulate the detune of each oscillator. They
+are part of a sound dump, and a Sound Parameter message (`71`) and NRPN set them.
+
+| Oscillator 1 | Oscillator 2 | Parameter | Values |
+| --- | --- | --- | --- |
+| 192 | 194 | Mod source | as the other modulation sources |
+| 193 | 195 | Mod amount | −64 to 63 |
+
+The amount counts in steps of the DETUNE dial, 1/64 semitone: a source at 1 adds the whole amount to Detune. An amount of
+32 is 50 cents.
+
+## Regen envelopes
+
+Parameters 259 and 260 bend all four envelopes of a sound. A Sound Parameter message (`71`) and NRPN set them.
+
+| Parameter | Meaning | Values |
+| --- | --- | --- |
+| 259 | Attack Curve: the attacks, and the rising segments of the Wave and Free envelopes | −64 to 127 |
+| 260 | Decay Curve: the decays, the releases, and the falling segments of the Wave and Free envelopes | −64 to 127 |
+
+At 0 a stage has the shape of 1.11. Above 0 it is more exponential, below 0 more logarithmic. A stage takes the same time at
+every curve.
+
+A sound dump (`72`) of a sound with a curve other than 0 has 558 bytes: the 21 values of the [effect](#effect) from byte 511
+on, also when the effect is Off, then the two curves, two bytes each, then `F7`. Without these bytes both curves are 0.
+Releases up to 1.3.0 ignore a dump of 558 bytes.
+
+LOCK on the page ENV Curves keeps the curves of a part, as LOCK of the [effect](#effect) keeps its effect: no message sets or
+reads it, and a dump of the edit buffer has the curves that play.
 
 ## Effect
 
@@ -220,7 +254,7 @@ This sets parameter 69 to 11 on channel 1:
 B0 63 00   B0 62 45   B0 06 40   B0 26 0B
 ```
 
-Parameter 196, which Waldorf's specification lists as not used, is the voice limit V.MAX: 1 to 15, or 0 for all voices. Sound
+Parameters 192 to 195 are the [detune modulation](#detune-modulation). Parameter 196, which Waldorf's specification lists as not used, is the voice limit V.MAX: 1 to 15, or 0 for all voices. Sound
 dumps contain it too.
 
 While a parameter is selected, controllers 6 and 38 are data entry only. Without a selection they are what they are in

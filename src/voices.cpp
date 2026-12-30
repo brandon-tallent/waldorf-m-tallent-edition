@@ -478,7 +478,8 @@ static void part_send(PartRecord &part)
 	for (int field : fields)
 		part_set_field(&part, field, part_get_field(&part, field));
 	effect_apply(&part, effect_heard(part));
-	sound_apply(part.name, part.params, effect_own(part), &part);
+	curves_apply(&part, curves_of(part));
+	sound_apply(part.name, part.params, {effect_own(part), curves_own(part)}, &part);
 }
 
 /* ---- the parts ---- */

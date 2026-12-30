@@ -2,9 +2,11 @@
 #include "warp_osc.h"
 #include "warp_state.h"
 #include "fastmath.h"
+#include "detune_mod.h"
 #include "mod_sources.h"
 #include "part_float_params.h"
 #include "part_params.h"
+#include "regen.h"
 #include "voice.h"
 #include "wave_build.h"
 
@@ -188,7 +190,7 @@ int warp_param_set(int part, int id, int16_t value)
 {
 	wavetable_chosen_by(part);
 	if (id != SOUNDINT_WAVE1_WARP && id != SOUNDINT_WAVE2_WARP)
-		return 0;
+		return detune_param_set(part, id, value) || regen_param_set(part, id, value);
 	int16_t mode = value >= 0 && value < WARP_MODES ? value : (int16_t)WARP_OFF;
 	if (id == SOUNDINT_WAVE1_WARP)
 		part_params[part].wave1_warp = mode;

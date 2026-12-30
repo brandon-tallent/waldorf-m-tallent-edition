@@ -40,7 +40,7 @@ void midi_edit_apply(uint32_t code, int value)
 	const int16_t *params = part->params;
 	const int engine = params[SP_MMWMODE];
 
-	if (param >= SP_EFFECT_END)
+	if (param >= SP_SOUND_END)
 		return;
 	sound_edit_apply(part, param, value);
 	if (params[SP_MMWMODE] != engine)
@@ -107,7 +107,7 @@ bool midi_nrpn(PartRecord *part, unsigned channel, unsigned controller, unsigned
 	case CC_DATA_LSB:
 		if (selected.number == 0)
 			return false;
-		if (param < SP_EFFECT_END) {
+		if (param < SP_SOUND_END) {
 			int data = (selected.data ^ DATA_BIAS) << 7 | value;
 
 			if (param == SP_TRANSITION_START_SAMPLE || param == SP_TRANSITION_END_SAMPLE)

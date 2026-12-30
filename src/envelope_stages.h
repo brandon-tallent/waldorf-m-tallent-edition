@@ -9,6 +9,8 @@ struct Stage {
 	int to;
 	int halvings;		/* 0: a straight line. Otherwise how often the distance to the aim halves, times 4096; the aim is
 				   level 1 for a rise and 0 for a fall */
+	int bend;		/* not 0: the curve of dsp/regen.cpp for what is left of the way, 128 for k = 6 */
+	int skipped;		/* the part of that curve that lies before the stage, times 32768 */
 	uint32_t weight;	/* the root of 64 times its ticks, 2500 a second */
 };
 
@@ -18,7 +20,7 @@ struct Stages {
 	int count, level;	/* the level at the end */
 	uint32_t weight;	/* of all */
 
-	void add(int to, uint32_t ticks, int halvings = 0);
+	void add(int to, uint32_t ticks, int halvings = 0, int bend = 0, int skipped = 0);
 };
 
 struct Envelope {

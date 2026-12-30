@@ -47,6 +47,8 @@ enum {
 	   and the editors made for it take only the length without them. */
 	EFFECT_AT = SYSEX_LEN_SINGLE_DUMP - 1,
 	SYSEX_LEN_EFFECT_DUMP = SYSEX_LEN_SINGLE_DUMP + 2 * EFFECT_PARAMS,
+	CURVES_AT = EFFECT_AT + 2 * EFFECT_PARAMS,
+	SYSEX_LEN_CURVES_DUMP = SYSEX_LEN_EFFECT_DUMP + 2 * 2,	/* the effect, on or Off, and the envelope curves */
 
 	PART_BLOCK = 64,		/* bytes of a part in an arrangement dump */
 	PART_FIELDS = 27,
@@ -88,9 +90,9 @@ void sysex_send_part_sound(const SoundRecord *sound, uint8_t byte5)
 	const int16_t *params = sound->params;
 	struct {
 		uint16_t length;
-		uint8_t b[SYSEX_LEN_EFFECT_DUMP];
+		uint8_t b[SYSEX_LEN_CURVES_DUMP];
 	} m = {};
-	EffectValues effect;
+	SoundExtra extra;
 
 	memcpy(m.b, header, sizeof header);
 	m.b[B_PART] = byte5;
@@ -102,11 +104,18 @@ void sysex_send_part_sound(const SoundRecord *sound, uint8_t byte5)
 		put14(&m.b[B_DATA + 2 * i], params[i] + (full_resolution(i) ? 0 : SYSEX_PARAM_BIAS));
 	m.b[SYSEX_LEN_SINGLE_DUMP - 2] = SYSEX_DUMP_FILL;
 	m.length = SYSEX_LEN_SINGLE_DUMP;
-	effect_read(sound_file_rec.record, params, effect);
-	if (effect.v[EFFECT_TYPE] != EFFECT_OFF) {
+	extra_read(sound_file_rec.record, params, extra);
+	const bool curved = extra.curves.attack != 0 || extra.curves.decay != 0;
+
+	if (curved || extra.effect.v[EFFECT_TYPE] != EFFECT_OFF) {
 		for (int i = 0; i < EFFECT_PARAMS; i++)
-			put14(&m.b[EFFECT_AT + 2 * i], effect.v[i] + SYSEX_PARAM_BIAS);
+			put14(&m.b[EFFECT_AT + 2 * i], extra.effect.v[i] + SYSEX_PARAM_BIAS);
 		m.length = SYSEX_LEN_EFFECT_DUMP;
+	}
+	if (curved) {
+		put14(&m.b[CURVES_AT], extra.curves.attack + SYSEX_PARAM_BIAS);
+		put14(&m.b[CURVES_AT + 2], extra.curves.decay + SYSEX_PARAM_BIAS);
+		m.length = SYSEX_LEN_CURVES_DUMP;
 	}
 	m.b[m.length - 1] = MIDI_STATUS_EOX;
 	din_message(midi_din_tx_ring_ptr, m.b, m.length);
@@ -206,7 +215,7 @@ static void sound_request(const uint8_t *b)
 	sysex_send_single_sound(&sound);
 }
 
-static void dump_sound(const uint8_t *b, bool with_effect, SoundRecord *sound, EffectValues &effect)
+static void dump_sound(const uint8_t *b, unsigned length, SoundRecord *sound, SoundExtra &extra)
 {
 	int high = b[B_HIGH_BITS];
 
@@ -222,20 +231,26 @@ static void dump_sound(const uint8_t *b, bool with_effect, SoundRecord *sound, E
 		sound_set_param_clamped(sound, i, value);
 	}
 	sound_set_param_clamped(sound, SP_SMOOTH_SCAN_WT, high & 1);
-	effect = effect_defaults;
-	for (int i = 0; with_effect && i < EFFECT_PARAMS; i++)
-		effect.v[i] = param_limited(SP_EFFECT + i, read14(&b[EFFECT_AT + 2 * i]) - SYSEX_PARAM_BIAS);
+	auto value = [&](int param, int at) { return param_limited(param, read14(&b[at]) - SYSEX_PARAM_BIAS); };
+
+	extra = extra_defaults;
+	for (int i = 0; length >= SYSEX_LEN_EFFECT_DUMP && i < EFFECT_PARAMS; i++)
+		extra.effect.v[i] = value(SP_EFFECT + i, EFFECT_AT + 2 * i);
+	if (length == SYSEX_LEN_CURVES_DUMP) {
+		extra.curves.attack = value(SP_ATTACK_CURVE, CURVES_AT);
+		extra.curves.decay = value(SP_DECAY_CURVE, CURVES_AT + 2);
+	}
 }
 
 /* 72h. Bank 0, sound 0 is the sound being played; with byte 34 at 0 it is stored in its slot too. Any other
    number is only stored. Byte 5 as 10h plus a part plays the sound in that part, also in Multi mode. */
-static void single_dump(uint8_t *ui_context, const uint8_t *b, bool with_effect)
+static void single_dump(uint8_t *ui_context, const uint8_t *b, unsigned length)
 {
 	FEATURE_RAM static char saved[SAVED_TEXT];	/* the popup keeps the pointer */
 	int bank = b[B_BANK], slot = b[B_SLOT], part = part_state[PS_PART];
 	bool plays = bank == 0 && slot == 0, to_part = b[B_PART] & SYSEX_PART_FLAG;
 	SoundRecord sound;
-	EffectValues effect;
+	SoundExtra extra;
 
 	if (to_part) {
 		part = b[B_PART] & PART_MASK;
@@ -245,8 +260,8 @@ static void single_dump(uint8_t *ui_context, const uint8_t *b, bool with_effect)
 		ignored(str_msg72_ignored, str_switch_to_single_mode);
 		return;
 	}
-	dump_sound(b, with_effect, &sound, effect);
-	effect_write(sound_file_rec.record, sound.params, effect);	/* for a store */
+	dump_sound(b, length, &sound, extra);
+	extra_write(sound_file_rec.record, sound.params, extra);	/* for a store */
 	if (!plays) {
 		bank = (bank - 1) & BANK_MASK;
 		if (sound_slot_write(&sound_file_rec, bank, slot, &sound) < 0)
@@ -255,7 +270,7 @@ static void single_dump(uint8_t *ui_context, const uint8_t *b, bool with_effect)
 		notice_show(saved);
 		return;
 	}
-	sound_apply(sound.name, sound.params, effect, &part_records[part]);
+	sound_apply(sound.name, sound.params, extra, &part_records[part]);
 	if (!to_part && b[B_EDIT] == 0 &&
 	    sound_slot_write(&sound_file_rec, part_state[k::PS_BANK], part_state[k::PS_SOUND], &sound) >= 0)
 		notice_show(str_single_sound_saved);
@@ -388,8 +403,9 @@ bool sysex_message(uint8_t *ui_context, const uint8_t *message)
 		return true;
 	}
 	case SYSEX_ID_SINGLE_DUMP:
-		if ((length == SYSEX_LEN_SINGLE_DUMP || length == SYSEX_LEN_EFFECT_DUMP) && b[B_MODEL] == SYSEX_DEV_M) {
-			single_dump(ui_context, b, length == SYSEX_LEN_EFFECT_DUMP);
+		if ((length == SYSEX_LEN_SINGLE_DUMP || length == SYSEX_LEN_EFFECT_DUMP || length == SYSEX_LEN_CURVES_DUMP) &&
+		    b[B_MODEL] == SYSEX_DEV_M) {
+			single_dump(ui_context, b, length);
 			screen_queue_post_redraw();
 		}
 		return true;

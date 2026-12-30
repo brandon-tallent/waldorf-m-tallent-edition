@@ -19,5 +19,8 @@ struct alignas(4) VoiceState {
 extern VoiceState voice_state[8];
 extern float velocity_curve[4][128];   // per part, by velocity
 extern ADSR adsr_voice[8];
+extern HADSR hadsr_voice[8];
+extern MTimeLevel8 mtimelevel8_voice[8];
+extern MTimeLevel4 mtimelevel4_voice[8];
 void voice_note_off(uint8_t voice, uint8_t velocity) LABEL(voice_note_off);
 void voice_state_shift_out() LABEL(voice_state_shift_out);

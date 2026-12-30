@@ -28,6 +28,8 @@ Added:
   be modulated. An effect plays through two of every eight voices.
 * Voice Spread, a modulation source that gives each new note a fixed value, for chords that spread in pan, pitch or
   cutoff.
+* Detune as a modulation destination, with a source and an amount for each oscillator.
+* Regen envelopes: an Attack Curve and a Decay Curve in each sound, from log to exponential, for all four envelopes.
 * Ringing notes go on unchanged through a Program Change. A setting brings back the way of 1.11, where they stop.
 * Knob modes for the panel: Jump, Pickup and Scale, set for Single and Multi mode separately.
 * Shortcuts with Shift: through all pages of the panel, and through the modulation sources by group.

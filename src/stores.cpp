@@ -52,7 +52,7 @@ static int sound_write(const char *title, SoundIo *io, int bank, int slot, const
 
 int sound_slot_write(SoundIo *io, int bank, int slot, const SoundRecord *sound)
 {
-	effect_store(io, bank, sound);
+	extra_store(io, bank, sound);
 	return sound_write(str_saving_sound, io, bank, slot, *sound);
 }
 
@@ -60,7 +60,7 @@ int sound_slot_erase(SoundIo *io, int bank, int slot)
 {
 	SoundRecord sound;
 
-	effect_erase(io, bank);
+	extra_erase(io, bank);
 	sound_clear(&sound);
 	sound_init_default(&sound);
 	return sound_write(str_deleting_sound, io, bank, slot, sound);

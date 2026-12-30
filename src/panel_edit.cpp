@@ -56,7 +56,7 @@ static void panel_edit(int param, int value)
 
 void sound_param_reset_default(int param)
 {
-	panel_edit(param, is_effect_param(param) ? effect_param_default(param) : sound_param_default(param));
+	panel_edit(param, param >= SP_EFFECT ? effect_param_default(param) : sound_param_default(param));
 }
 
 /* A detent of a dial. With Shift the Wavetable dials turn the types of the warps and the Wave dials their amounts. In the MVA

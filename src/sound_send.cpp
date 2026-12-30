@@ -221,10 +221,10 @@ static const SendEntry send_table[SOUND_PARAM_COUNT] = {
 	/* 189 ARP_OCTAVE_RANGE */ {},
 	/* 190 WAVE1_WARP */ whole(k::DSP_INT_WAVE1_WARP),
 	/* 191 WAVE2_WARP */ whole(k::DSP_INT_WAVE2_WARP),
-	/* 192 ___ARP_TIMING_FACTOR_RESERVED */ {},
-	/* 193 ___ARP_VELO_MODE_RESERVED */ {},
-	/* 194 ___ARP_PATTERN_LENGHT_RESERVED */ {},
-	/* 195 ___ARP_PATTERN_RESET_RESERVED */ {},
+	/* 192 OSC1_DETUNE_MOD_SOURCE */ whole(k::DSP_INT_OSC1_DETUNE_MOD_SOURCE),
+	/* 193 OSC1_DETUNE_MOD_AMOUNT */ whole(k::DSP_INT_OSC1_DETUNE_MOD_AMOUNT, 64),
+	/* 194 OSC2_DETUNE_MOD_SOURCE */ whole(k::DSP_INT_OSC2_DETUNE_MOD_SOURCE),
+	/* 195 OSC2_DETUNE_MOD_AMOUNT */ whole(k::DSP_INT_OSC2_DETUNE_MOD_AMOUNT, 64),
 	/* 196 ___ARP_MAX_NOTES_RESERVED */ {},
 	/* 197 GLOBAL_LFO_ENABLE */ whole(k::DSP_INT_GLOBAL_LFO_ENABLE),
 	/* 198 GLOBAL_LFO_MIDISYNCED */ {},
@@ -288,6 +288,8 @@ static bool warp_to_send(const PartRecord *part, int param, int32_t &mode)
 /* The bend range MIDI set for a part, + 1; 0 uses those of the sound. */
 FEATURE_RAM static uint8_t bend_range[4];
 
+enum { CURVE_BIAS = 64 };
+
 static void param_send(const PartRecord *part, int32_t param, int32_t value)
 {
 	if ((param == SP_OSC1_BEND_RANGE || param == SP_OSC2_BEND_RANGE) && bend_range[part->index] != 0)
@@ -295,6 +297,12 @@ static void param_send(const PartRecord *part, int32_t param, int32_t value)
 	if (is_effect_param(param)) {
 		if (param != SP_EFFECT_LOCK)
 			dsps_send(FRAME_EFFECT_PARAM, part->index, param - SP_EFFECT, value);
+		return;
+	}
+	if (is_curve_param(param)) {
+		if (param != SP_CURVE_LOCK)
+			dsps_send(DSP_MSG_SOUND_PARAM_INT, part->index,
+				  param == SP_ATTACK_CURVE ? k::DSP_INT_ATTACK_CURVE : k::DSP_INT_DECAY_CURVE, value + CURVE_BIAS);
 		return;
 	}
 	if (is_warp_mode(param) && !warp_to_send(part, param, value))
@@ -340,6 +348,8 @@ void sound_set_param(PartRecord *part, int32_t param, int32_t value)
 		effect_voices_update();
 	if (is_effect_param(param) && param != SP_EFFECT_LOCK)
 		effect_edited(*part);
+	if (is_curve_param(param) && param != SP_CURVE_LOCK)
+		curves_edited(*part);
 }
 
 /* 1.11 gave the parts with Lock VCF on the five VCF controls while a sound loaded too, so all of them got the
@@ -349,7 +359,7 @@ void sound_edit_param(PartRecord *part, int32_t param, int32_t value)
 	if (is_warp_mode(param) && value >= WARP_MODES)
 		value = WARP_MODES - 1;
 	sound_set_param(part, param, value);
-	if (is_effect_param(param) || !(send_table[param].bias & SEND_VCF) || global_settings.multi_mode != 1)
+	if (param >= SP_EFFECT || !(send_table[param].bias & SEND_VCF) || global_settings.multi_mode != 1)
 		return;
 	for (PartRecord &other : part_records)
 		if (&other != part && other.lock_vcf == 1)

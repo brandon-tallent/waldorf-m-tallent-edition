@@ -14,7 +14,9 @@
   {"kind": "word", "address": "0x0800a51c", "bytes": 4, "value": "str_store_arrangement"},
   {"kind": "filter", "address": "0x0800a520", "bytes": 4, "hook": "warp_page_set_subpage"},
   {"kind": "asm", "address": "0x0800a962", "bytes": 4, "text": "mov.w r2, #196"},
+  {"kind": "filter", "address": "0x0800a988", "bytes": 4, "hook": "detune_page_set_subpage"},
   {"kind": "filter", "address": "0x0800ac50", "bytes": 4, "hook": "effect_page_set_subpage"},
+  {"kind": "filter", "address": "0x0800b01c", "bytes": 4, "hook": "env_curves_set_subpage"},
   {"kind": "jump", "address": "0x0800bc2c", "hook": "mix_page_param_changed", "keep": [], "bytes": 4},
   {"kind": "jump", "address": "0x0800bdb4", "hook": "env_page_update_graph", "keep": [], "bytes": 4},
   {"kind": "jump", "address": "0x0800be4c", "hook": "env_page_param_changed", "keep": [], "bytes": 4},
@@ -275,7 +277,8 @@
   {"kind": "word", "address": "0x08038b28", "bytes": 4, "value": "str_knobs_single"},
   {"kind": "word", "address": "0x08038b2c", "bytes": 4, "value": "str_knobs_multi"},
   {"kind": "word", "address": "0x08038b30", "bytes": 4, "value": "str_standby"},
-  {"kind": "word", "address": "0x08039eb8", "bytes": 4, "value": "0x201f0000"}
+  {"kind": "word", "address": "0x08039eb8", "bytes": 4, "value": "0x07010700"},
+  {"kind": "word", "address": "0x08039ebc", "bytes": 4, "value": "0x02022301"}
  ],
  "gaps": [
   ["0x080084f4", "0x08008514"],
@@ -615,6 +618,8 @@
   "str_no_fw_file_found_abort": "0x0803a4e0",
   "str_note_off": "0x08038d34",
   "str_ok_flash_cancel_abort": "0x0803a4c8",
+  "str_osc1": "0x0803753c",
+  "str_osc2": "0x08037544",
   "str_panel_test_phase0": "0x0803a7dc",
   "str_panel_test_phase1": "0x0803a808",
   "str_panel_test_phase2": "0x0803a838",

@@ -78,7 +78,7 @@ static void lfo_leds_apply(const int16_t *params)
 /* The DSPs learn first what the notes do and which files the sound plays, so that they are ready for the blocks when these
    come. All parameters follow in a batch, and then what the next note begins with. 1.11 waited 4 ms after the notes and 15 us
    after each parameter, and held the panel, MIDI and the screen for 50 ms. */
-void sound_apply(const char *name, const int16_t *params, const EffectValues &effect, PartRecord *part)
+void sound_apply(const char *name, const int16_t *params, const SoundExtra &extra, PartRecord *part)
 {
 	/* What the notes and the files need to know. */
 	static const uint8_t first[] = {SP_MMWMODE, SP_PLAYMODE, SP_WAVE1_WAVETABLE, SP_WAVE2_WAVETABLE, SP_WAVE1_STARTWAVE,
@@ -96,10 +96,14 @@ void sound_apply(const char *name, const int16_t *params, const EffectValues &ef
 	for (int param = 0; param < SOUND_PARAM_COUNT; param++)
 		if (param != SP_WAVE1_WAVETABLE && param != SP_WAVE2_WAVETABLE)
 			sound_recall_param(part, param, params[param]);
-	if (part->params[SP_EFFECT_LOCK] == 0)
-		effect_apply(part, effect);
+	if (part->params[SP_CURVE_LOCK] == 0)
+		curves_apply(part, extra.curves);
 	else
-		effect_own(*part) = effect;
+		curves_own(*part) = extra.curves;
+	if (part->params[SP_EFFECT_LOCK] == 0)
+		effect_apply(part, extra.effect);
+	else
+		effect_own(*part) = extra.effect;
 	dsp_batch_end();
 	part_files_first(*part);
 	lfo_leds_apply(part->params);
@@ -140,7 +144,7 @@ void sound_reset_and_apply(int32_t randomize)
 
 		sound_set_param_clamped(part, param, randomize ? random_value(param, value) : value);
 	}
-	sound_apply(randomize ? str_init_random_ram : str_init_sound_ram, part->params, effect_defaults, part);
+	sound_apply(randomize ? str_init_random_ram : str_init_sound_ram, part->params, extra_defaults, part);
 }
 
 int sound_slot_load_apply(SoundIo *io, int bank, int slot, void *name, PartRecord *part)
@@ -149,10 +153,10 @@ int sound_slot_load_apply(SoundIo *io, int bank, int slot, void *name, PartRecor
 	int result = sound_slot_read(io, bank, slot, name);
 
 	if (result == 0) {
-		EffectValues effect;
+		SoundExtra extra;
 
-		effect_read(io->record, io->record.params, effect);
-		sound_apply(io->record.name, io->record.params, effect, part);
+		extra_read(io->record, io->record.params, extra);
+		sound_apply(io->record.name, io->record.params, extra, part);
 	}
 	loading = false;
 	just_loaded = result == 0;

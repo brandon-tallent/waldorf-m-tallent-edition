@@ -5,6 +5,23 @@ Minor: features. Patch: fixes.
 
 ## Unreleased
 
+## 1.4.0 — 2026-12-30
+
+This version updates the DSP too. The installer sends both files over USB.
+
+### Added
+
+- The new **ENV Curves** page has Attack and Decay curves that bend envelope
+  responses from log to exponential. Turn up Decay Curve for snappier plucks. 0
+  is the stock shape. Existing sounds are unchanged.
+- LOCK on ENV Curves keeps the current curves as you browse presets.
+- With a curve, the amp envelope updates on every sample instead of every 3.2 ms,
+  so fast attacks and decays are smoother.
+- Detune is a modulation destination. The new **OSC1&2>Detune mod** page has a
+  source and an amount for each oscillator, so you can drift or spread the tuning
+  of your voices without giving up a pitch modulation slot. Try it with Voice
+  Spread.
+
 ## 1.3.0 — 2026-12-28
 
 ### Added

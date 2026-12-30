@@ -1,6 +1,8 @@
 /* What src/ uses of firmware 1.11. */
 #pragma once
 #include <stdint.h>
+extern const char str_osc1[8];
+extern const char str_osc2[8];
 extern const char str_wav1[8];
 extern const char str_wav2[8];
 extern const char str_done[8];

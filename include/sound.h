@@ -53,6 +53,9 @@ enum SoundParam {
 	SP_ARP_PATTERN_IDX = 187,
 	SP_WAVE1_WARP = 190,	/* WarpMode; 1.11 kept 190 and 191 for the arpeggiator and used neither */
 	SP_WAVE2_WARP = 191,
+	SP_OSC1_DETUNE_MOD_SOURCE = 192,	/* 192 to 195 are unused in 1.11: arpeggiator settings */
+	SP_OSC2_DETUNE_MOD_SOURCE = 194,
+	SP_OSC2_DETUNE_MOD_AMOUNT = 195,
 	SP_VOICE_LIMIT = 196,	/* unused in 1.11: the most notes of the arpeggiator */
 	SP_GLOBAL_LFO_MIDISYNCBARVALUE = 199,
 	SP_MMWMODE = 200,

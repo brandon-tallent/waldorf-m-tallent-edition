@@ -1,4 +1,5 @@
 /* Frames from the host that 1.11 ignores or gets wrong. */
+#include "amp_level.h"
 #include "host_command.h"
 #include "../dsp_block.h"
 #include "../effect.h"
@@ -46,6 +47,7 @@ void block_begin()
 {
 	sai_a_block_ready = 0;
 	block_turn.begun = true;
+	amp_level_begin(sai_a_buf_offset);
 	kept_notes_end();
 }
 

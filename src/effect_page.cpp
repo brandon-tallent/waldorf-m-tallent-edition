@@ -46,7 +46,7 @@ static int default_of(int type, int setting)
 
 int effect_param_default(int param)
 {
-	return param == SP_EFFECT_LOCK ? 0 : default_of(current_type(), param - SP_EFFECT);
+	return param >= SP_ATTACK_CURVE ? 0 : default_of(current_type(), param - SP_EFFECT);
 }
 
 bool effect_param_name(int param, const char **name)
@@ -63,10 +63,14 @@ bool effect_param_name(int param, const char **name)
 	const uint8_t *row = used[current_type()];
 	int n = param - SP_EFFECT, mod = n - EFFECT_KNOBS, pair = mod / 2;
 
-	if (!is_effect_param(param))
+	if (param < SP_EFFECT)
 		return false;
-	if (param == SP_EFFECT_LOCK || param == SP_EFFECT) {
-		*name = param == SP_EFFECT ? "EFFECT" : "LOCK";
+	if (param >= SP_SOUND_END) {
+		*name = "LOCK";
+	} else if (is_curve_param(param)) {
+		*name = param == SP_ATTACK_CURVE ? "ATTCRV" : "DECCRV";
+	} else if (param == SP_EFFECT) {
+		*name = "EFFECT";
 	} else if (mod < 0) {
 		*name = names[row[n - EFFECT_TIME]];
 	} else {
@@ -89,6 +93,10 @@ bool effect_param_text(int param, int value, char *out)
 	static const char types[EFFECT_TYPES][NAME_SIZE] = {"Off", "Spiral", "Crystal", "Hall", "Room"};
 	int like = param_like(param);
 
+	if (is_curve_param(param)) {
+		sound_param_format_value(&like, value, out);
+		return true;
+	}
 	if (!is_effect_param(param))
 		return false;
 	const int rest = rest_of(current_type(), param - SP_EFFECT);
@@ -108,6 +116,13 @@ bool effect_param_text(int param, int value, char *out)
 
 void effect_bar_scale(BarWidget *bar)
 {
+	if (is_curve_param(bar->param)) {
+		const bool lock = bar->param == SP_CURVE_LOCK;
+
+		bar->param = param_like(bar->param);
+		if (bar->value > 0 && !lock)	/* the upper half has twice as many values */
+			bar->value = (bar->value + 1) / 2;
+	}
 	if (!is_effect_param(bar->param))
 		return;
 	if (rest_of(current_type(), bar->param - SP_EFFECT) != 0) {
