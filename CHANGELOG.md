@@ -5,6 +5,12 @@ Minor: features. Patch: fixes.
 
 ## Unreleased
 
+## 1.4.1 — 2026-12-31
+
+### Fixed
+
+- Zippering with non-zero DECCRV values
+
 ## 1.4.0 — 2026-12-30
 
 This version updates the DSP too. The installer sends both files over USB.
