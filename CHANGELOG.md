@@ -5,6 +5,12 @@ Minor: features. Patch: fixes.
 
 ## Unreleased
 
+## 1.5.1 — 2027-01-01
+
+### Fixed
+
+- Overlapping parameter names on the MIX>EffectMod1 page
+
 ## 1.5.0 — 2027-01-01
 
 ### Added

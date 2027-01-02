@@ -75,10 +75,11 @@ bool effect_param_name(int param, const char **name)
 		*name = names[row[n - EFFECT_TIME]];
 	} else {
 		/* SIZMOD1, SIZAMT1, SIZMOD2, SIZAMT2, FEEMODS, FEEMODA */
+		static const char endings[][5] = {"MODS", "AMT"};
 		char *text = mod_names[mod];
 
 		memcpy(text, names[row[pair < 2 ? 0 : pair - 1]], 3);
-		memcpy(text + 3, pair >= 2 || mod % 2 == 0 ? "MODS" : "AMT", 5);
+		memcpy(text + 3, endings[pair < 2 && mod % 2 != 0], sizeof endings[0]);
 		if (pair < 2)
 			text[6] = '1' + pair;
 		else if (mod % 2)
