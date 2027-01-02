@@ -16,6 +16,9 @@ Fixed, among others:
 * A new sound plays about 10 ms after the Program Change, also with user wavetables or a Transition, and the other parts of
   a Multi play on meanwhile. The M starts in one second.
 * The M plays on while it stores, loads arrangements or answers an editor. In 1.11 it stood still for up to five seconds.
+* LFO 1 works on every note with LFO 1 Sync on and its Decay at 0. In 1.11 it stayed tied to one voice, and the other notes
+  often had none.
+* LFO 2 with a Phase Shift moves in all voices when LFO 1 Sync is on.
 * Pages, knobs and pots show on the display three to four times as fast.
 * The display changes without flicker, and values changed over MIDI show at once.
 * A sound bank loads from the SD card in three seconds. In 1.11 it took more than three minutes.
@@ -30,10 +33,11 @@ Added:
   cutoff.
 * Detune as a modulation destination, with a source and an amount for each oscillator.
 * Regen envelopes: an Attack Curve and a Decay Curve in each sound, from log to exponential, for all four envelopes.
+* Poly, a value of LFO 1 Sync: the voices share one LFO 1, and each note has its own LFO envelope.
 * Ringing notes go on unchanged through a Program Change. A setting brings back the way of 1.11, where they stop.
 * Knob modes for the panel: Jump, Pickup and Scale, set for Single and Multi mode separately.
 * Shortcuts with Shift: through all pages of the panel, and through the modulation sources by group.
-* Parameters the oscillator mode does not use are gray, and the encoders leave them alone.
+* Parameters that have no effect with the current settings are gray. They stay editable.
 * NRPN for every sound parameter.
 * Editors can read and set each part of a Multi without storing it.
 * A voice limit for each sound in Single mode, so that a new chord can cut the release of the last one.

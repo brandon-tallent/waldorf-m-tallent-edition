@@ -277,6 +277,7 @@
   {"kind": "word", "address": "0x08038b28", "bytes": 4, "value": "str_knobs_single"},
   {"kind": "word", "address": "0x08038b2c", "bytes": 4, "value": "str_knobs_multi"},
   {"kind": "word", "address": "0x08038b30", "bytes": 4, "value": "str_standby"},
+  {"kind": "word", "address": "0x08039ea0", "bytes": 4, "value": "0x00161807"},
   {"kind": "word", "address": "0x08039eb8", "bytes": 4, "value": "0x07010700"},
   {"kind": "word", "address": "0x08039ebc", "bytes": 4, "value": "0x02022301"}
  ],

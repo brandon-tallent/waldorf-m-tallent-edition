@@ -1,5 +1,5 @@
 /* Sound parameters that the current settings of a part leave without effect, as the DSP renders them:
-   the panel greys their cells and ignores their encoders. */
+   the panel greys their cells. Their encoders still turn them, for a setting that comes into effect later. */
 #include "effect_slot.h"
 #include "screens.h"
 #include "sound.h"
@@ -11,7 +11,7 @@
 
 using namespace k;
 
-enum { CELL_SOUND = 0 /* ParamCell::kind */ };
+enum { CELL_SOUND = 0 /* ParamCell::kind */, LFO_SHAPE_RANDOM = 3 };
 
 static bool between(int param, int first, int last)
 {
@@ -50,6 +50,27 @@ static bool warped(const int16_t *params, int param)
 	return mode != WARP_OFF && mode < WARP_MODES;
 }
 
+/* With a Phase Shift LFO 2 has the phase of LFO 1, and with MIDI sync the Global LFO that of the clock. Random glides by the
+   rate all the same. */
+static bool lfo2_rate_param(int param)
+{
+	return param == SP_LFO2_RATE || param == SP_LFO2_HUMANIZE || param == SP_LFO2_RANGE;
+}
+
+static bool global_lfo_inactive(const int16_t *p, int param)
+{
+	bool synced = p[SP_GLOBAL_LFO_MIDISYNCED] != 0;
+
+	return p[SP_GLOBAL_LFO_ENABLE] == 0 || (param == SP_GLOBAL_LFO_RATE && synced && p[SP_GLOBAL_LFO_SHAPE] != LFO_SHAPE_RANDOM) ||
+		(param == SP_GLOBAL_LFO_MIDISYNCBARVALUE && !synced);
+}
+
+static bool global_lfo_param(int param)
+{
+	return param == SP_GLOBAL_LFO_HUMANISE || param == SP_GLOBAL_LFO_RATE || param == SP_GLOBAL_LFO_SHAPE ||
+		param == SP_GLOBAL_LFO_SYMMETRY || param == SP_GLOBAL_LFO_MIDISYNCED || param == SP_GLOBAL_LFO_MIDISYNCBARVALUE;
+}
+
 bool sound_param_inactive(const PartRecord *part, int param)
 {
 	const int16_t *p = part->params;
@@ -60,6 +81,10 @@ bool sound_param_inactive(const PartRecord *part, int param)
 	if (is_effect_param(param)) {
 		return param != SP_EFFECT && param != SP_EFFECT_LOCK && p[SP_EFFECT] == EFFECT_OFF;
 	}
+	if (lfo2_rate_param(param))
+		return p[SP_LFO2_PHASE_SHIFT] > 0 && p[SP_LFO2_SHAPE] != LFO_SHAPE_RANDOM;
+	if (global_lfo_param(param))
+		return global_lfo_inactive(p, param);
 	if (digivcf_param(param) && p[SP_DIGIVCF_ENABLED] == 0)
 		return true;
 	if (param == SP_VOICESTEALMODE || param == SP_VOICE_LIMIT)

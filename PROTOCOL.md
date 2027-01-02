@@ -115,6 +115,10 @@ Each new note of a part takes the next of six places and keeps it until its voic
 
 The seventh note takes the first place again. Each part counts its own notes. A legato note does not take a new place.
 
+## LFO 1 Sync
+
+Parameter 168 takes one more value: 2, Poly. In firmware 1.11 the highest value is 1, and 2 becomes 1, On.
+
 ## Detune modulation
 
 Sound parameters 192 to 195, which Waldorf's specification lists as not used, modulate the detune of each oscillator. They

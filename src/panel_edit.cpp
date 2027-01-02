@@ -126,8 +126,6 @@ void SectionPage::handle_event(int code, int value, int type)
 		sound_param_reset_default(param);
 		return;
 	}
-	if (sound_param_inactive(&part, param))
-		return;
 	if (part_state[SEL_SHIFT_HELD]) {
 		/* One group a detent: the panel multiplies quick ones by 4 or 8. */
 		if (is_mod_source(param)) {

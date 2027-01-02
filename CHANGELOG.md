@@ -5,6 +5,31 @@ Minor: features. Patch: fixes.
 
 ## Unreleased
 
+## 1.5.0 — 2027-01-01
+
+### Added
+
+- Poly, a new value for LFO 1 Sync. All voices share one LFO 1, but each note has
+  its own LFO envelope. Use it to fade in vibrato on each note (#12).
+
+### Changed
+
+- Gray parameters are now editable (#12).
+- Additional gray parameters: Rate, Humanize and Range of LFO 2 when it has a
+  Phase Shift, and Global LFO settings when off or synced to MIDI clock (#12).
+
+### Fixed: LFOs
+
+- With LFO 1 Sync on and LFO 1 envelope Decay set to 0 (which is the default),
+  LFO 1 now affects every note. In 1.11 it stayed tied to one voice: when you
+  released that voice's note, LFO 1 stopped for all the others until the M used
+  that voice again (#12).
+- Relatedly, LFO 2 with a Phase Shift affects all voices when LFO 1 Sync is on
+  instead of the first voice only.
+
+Thanks to @RadekPilich for the detailed bug reports and suggestions for this
+release.
+
 ## 1.4.1 — 2026-12-31
 
 ### Fixed
