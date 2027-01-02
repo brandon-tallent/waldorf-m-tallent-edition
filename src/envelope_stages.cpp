@@ -245,6 +245,14 @@ void envelope_read(const int16_t *params, int kind, Envelope &e)
 	}
 }
 
+void curves_read(const int16_t *params, Stages &s)
+{
+	const int attack = params[SP_ATTACK_CURVE], decay = params[SP_DECAY_CURVE];
+
+	s.add(LEVEL_ONE, 1, ATTACK_HALVINGS, attack != 0 ? bend_of_fall(-attack) : 0);
+	s.add(0, 1, SILENCE_HALVINGS, decay != 0 ? bend_of_fall(decay) : 0);
+}
+
 int stage_level(int from, const Stage &s, int part, int whole)
 {
 	if (part >= whole)

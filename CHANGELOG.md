@@ -5,6 +5,24 @@ Minor: features. Patch: fixes.
 
 ## Unreleased
 
+## 1.6.0 — 2027-01-02
+
+### Added
+
+- Envelope Pages on page S6: Stay keeps the current page when you turn an
+  envelope dial (#11, #15). Stock is the default.
+- A Repeat line in the Wave and Free envelope pictures shows where the loop
+  starts repeating (#11).
+
+### Changed
+
+- ENV Curves draws a fixed shape instead of the amp envelope, so you can see both
+  curves in any sound (#15).
+- Turning an envelope dial no longer leaves ENV Curves (#15).
+- Pressing ENV after the Free envelope goes to ENV Curves (#15).
+
+Thanks to @RadekPilich for the suggestions.
+
 ## 1.5.1 — 2027-01-01
 
 ### Fixed

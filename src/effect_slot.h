@@ -79,6 +79,8 @@ bool mix_page_next_group(SectionPage *page) LABEL(mix_page_next_group);
 bool effect_param_name(int param, const char **name);
 /* The sub-page of the curves follows those of 1.11 on the ENV page (envelope_picture.cpp). */
 bool env_curves_set_subpage(SectionPage *page, unsigned subpage) LABEL(env_curves_set_subpage);
+/* Sees every event of the ENV page first; true when it is done. */
+bool env_page_event(SectionPage *page, int code, int value, int type) LABEL(env_page_event);
 bool effect_param_text(int param, int value, char *out);
 /* Before the value bar draws. */
 void effect_bar_scale(BarWidget *bar);

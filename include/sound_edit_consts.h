@@ -5,6 +5,7 @@
 #include "part_record.h"
 #include "global_param.h"
 #include "event_ring.h"
+using k::BTN_ENV;
 using k::ENC_PAGE;
 using k::GRAPH_ARP;
 using k::GRAPH_GLOBAL_LFO;

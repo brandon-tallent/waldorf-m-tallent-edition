@@ -229,6 +229,7 @@ These numbers are new:
 | 95 | Program Change: 0 Tallent, 1 Stock |
 | 96 | Main Encoders: 0 Stock, 1 Swapped |
 | 97 | Envelope Dials: 0 Stock, 1 Grouped |
+| 98 | Envelope Pages: 0 Stock, 1 Stay |
 
 ## What the panel sends
 

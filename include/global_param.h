@@ -40,6 +40,7 @@ enum GlobalParam {
 	GLOBAL_PARAM_PROGRAM_CHANGE = 58,	/* what notes do when the sound of their part changes (sound_change.h) */
 	GLOBAL_PARAM_MAIN_ENCODERS = 59,	/* 0 Stock, 1 Swapped (panel_encoders.h) */
 	GLOBAL_PARAM_ENVELOPE_DIALS = 60,	/* 0 Stock, 1 Grouped */
+	GLOBAL_PARAM_ENVELOPE_PAGES = 61,	/* 0 Stock, 1 Stay */
 	GLOBAL_PARAM_LFO_LEDS_BRIGHTNESS = 80,
 	GLOBAL_PARAM_GLOBAL_PC_FILTER = 81,
 	GLOBAL_PARAM_MPE_ENABLED = 82,

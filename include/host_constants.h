@@ -226,6 +226,7 @@ constexpr int32_t DSP_FLT_DIGIVCF_RESMOD_AMOUNT = 103;
 constexpr int32_t DSP_FLT_GLOBAL_LFO_RATE = 104;
 constexpr int32_t DSP_FLT_FM_DEPTH_MM = 105;
 constexpr int32_t DSP_FLT_GLIDE_MOD_AMOUNT = 106;
+constexpr int32_t BTN_ENV = 2;
 constexpr int32_t LED_MULTI = 2880;
 constexpr int32_t ENC_PAGE = 10;
 constexpr int32_t GRAPH_ARP = 1;

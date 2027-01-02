@@ -30,5 +30,7 @@ struct Envelope {
 
 /* kind: GRAPH_AMP_ENV to GRAPH_FREE_ENV. */
 void envelope_read(const int16_t *params, int kind, Envelope &e);
+/* What the curves do: a rise and a fall of the same width, the same for every sound. */
+void curves_read(const int16_t *params, Stages &s);
 /* The level after a part of a stage. */
 int stage_level(int from, const Stage &stage, int part, int whole);
